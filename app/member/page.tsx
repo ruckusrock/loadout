@@ -50,6 +50,7 @@ export default function EmployeePortal() {
     <div className={`min-h-screen ${username ? "grid-bg-ink" : ""}`}>
       {/* Moving background on the sign-in screen only; the dashboard stays calm. */}
       {!username && <DriftBackdrop vivid />}
+      {username && <div aria-hidden className="phone-glow pointer-events-none fixed inset-0 -z-10" />}
       <header className="grain relative z-30 bg-pink text-cream">
         <div className="blob-bg absolute inset-0 opacity-70" />
         <div className="ribs absolute inset-0 opacity-50" />
