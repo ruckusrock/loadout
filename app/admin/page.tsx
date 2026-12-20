@@ -4,7 +4,7 @@ import { ask } from "@/components/Dialog";
 import { Field } from "@/components/Field";
 import { useCallback, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Plus, Sparkles, X } from "lucide-react";
+import { ArrowLeftRight, FolderKanban, ListChecks, Plus, ScrollText, Settings, Sparkles, Users, X } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import ProjectView from "@/components/admin/ProjectView";
 import { FindPeople, removeFromTeam, useTeamSync } from "@/components/admin/People";
@@ -46,7 +46,7 @@ function useToast() {
           initial={{ y: 40, opacity: 0, rotate: -2 }}
           animate={{ y: 0, opacity: 1, rotate: -1 }}
           exit={{ y: 40, opacity: 0 }}
-          className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-cream shadow-2xl"
+          className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-3xl bg-ink px-5 py-3 text-center text-sm font-bold text-cream shadow-2xl sm:bottom-6 sm:rounded-full"
         >
           {msg}
         </motion.div>
@@ -83,7 +83,7 @@ function Admin() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <main className="mx-auto max-w-7xl px-4 pt-8 pb-32 sm:px-6 sm:pb-8">
       {node}
       {/* greeting */}
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -107,12 +107,12 @@ function Admin() {
           setTab(t);
           setProjectId(null);
           if (fresh) openComposer();
-          else setTimeout(() => document.getElementById("tabs")?.scrollIntoView({ behavior: "smooth" }), 50);
+          else setTimeout(() => scrollToTabs(), 50);
         }}
       />
 
       {/* stat row */}
-      <div className="mt-8 grid gap-4 md:grid-cols-[220px_1fr_220px]">
+      <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-[220px_1fr_220px]">
         <motion.div whileHover={{ rotate: -1.5 }} className="card grid place-items-center p-5" style={{ rotate: "-1.2deg" }}>
           <Dial value={fair} label="fairness" size={130} />
           <p className="mt-2 text-center text-xs text-ink/55">{fair >= 75 ? "work's spread nicely" : fair >= 50 ? "a bit lopsided" : "very lopsided"}</p>
@@ -122,7 +122,7 @@ function Admin() {
             <span className="display-soft text-xl">overload radar</span>
             <span className="text-[11px] text-ink/45">line = {limit}% limit</span>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {ws.members.map((m) => {
               const pct = loadPercent(ws, m.id);
               return (
@@ -154,14 +154,14 @@ function Admin() {
         </motion.button>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[380px_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[380px_1fr]">
         <NeedsYou
           ws={ws}
           stuck={stuck}
           open={(a) => {
             setTab(a.tab);
             setProjectId(a.projectId ?? null);
-            setTimeout(() => document.getElementById("tabs")?.scrollIntoView({ behavior: "smooth" }), 50);
+            setTimeout(() => scrollToTabs(), 50);
           }}
         />
         <HallOfFame ws={ws} />
@@ -170,9 +170,9 @@ function Admin() {
         <Standup ws={ws} stuck={stuck} toast={toast} />
       </div>
 
-      {/* tabs */}
-      <div id="tabs" className="mt-10 flex flex-wrap gap-2 text-ink">
-        {(["projects", "mine", "team", "swaps", "ledger", "setup"] as Tab[]).map((t) => (
+      {/* tabs: wrapping pills on bigger screens; on phones a floating glass bar at the bottom (PhoneTabs) */}
+      <div id="tabs" className="mt-10 hidden scroll-mt-4 flex-wrap gap-2 text-ink sm:flex">
+        {TABS.map((t) => (
           <Pill
             key={t}
             active={tab === t}
@@ -181,11 +181,24 @@ function Admin() {
               setProjectId(null);
             }}
           >
-            {t === "projects" ? `${v.project.toLowerCase()}s` : t === "mine" ? `my tasks${myOpen ? ` · ${myOpen}` : ""}` : t === "setup" ? "workspace setup" : t === "ledger" ? "contribution ledger" : t}
-            {t === "swaps" && openSwaps.length ? ` · ${openSwaps.length}` : ""}
+            {tabLabel(t, v.project, myOpen, openSwaps.length)}
           </Pill>
         ))}
       </div>
+      <div id="tabs-phone" className="mt-10 flex scroll-mt-4 items-center gap-2 sm:hidden">
+        <span className="display-soft text-2xl">{tabLabel(tab, v.project, 0, 0)}</span>
+        <span className="h-px flex-1 bg-ink/10" />
+      </div>
+      <PhoneTabs
+        tab={tab}
+        counts={{ mine: myOpen, swaps: openSwaps.length }}
+        projectWord={v.project}
+        pick={(t) => {
+          setTab(t);
+          setProjectId(null);
+          setTimeout(() => document.getElementById("tabs-phone")?.scrollIntoView({ behavior: "smooth" }), 30);
+        }}
+      />
 
       <div className="mt-6">
         {tab === "projects" &&
@@ -219,9 +232,59 @@ function Admin() {
   );
 }
 
+const TABS: Tab[] = ["projects", "mine", "team", "swaps", "ledger", "setup"];
+
+function tabLabel(t: Tab, projectWord: string, mine: number, swaps: number) {
+  if (t === "projects") return `${projectWord.toLowerCase()}s`;
+  if (t === "mine") return `my tasks${mine ? ` · ${mine}` : ""}`;
+  if (t === "setup") return "workspace setup";
+  if (t === "ledger") return "contribution ledger";
+  if (t === "swaps") return `swaps${swaps ? ` · ${swaps}` : ""}`;
+  return t;
+}
+
+/** Scroll to the tab content: the pill row on bigger screens, the section heading on phones. */
+function scrollToTabs() {
+  const phone = window.matchMedia("(max-width: 639px)").matches;
+  document.getElementById(phone ? "tabs-phone" : "tabs")?.scrollIntoView({ behavior: "smooth" });
+}
+
+const TAB_ICONS = { projects: FolderKanban, mine: ListChecks, team: Users, swaps: ArrowLeftRight, ledger: ScrollText, setup: Settings } as const;
+const PHONE_LABEL: Record<Tab, string> = { projects: "", mine: "my tasks", team: "team", swaps: "swaps", ledger: "ledger", setup: "setup" };
+
+/** Phone-only tab bar: a floating "liquid glass" pill pinned to the bottom of the screen, in thumb reach. */
+function PhoneTabs({ tab, counts, projectWord, pick }: { tab: Tab; counts: { mine: number; swaps: number }; projectWord: string; pick: (t: Tab) => void }) {
+  return (
+    <nav aria-label="Portal sections" className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 px-3 sm:hidden">
+      <div className="glass mx-auto grid max-w-md grid-cols-6 gap-0.5 rounded-[28px] p-1.5">
+        {TABS.map((t) => {
+          const Icon = TAB_ICONS[t];
+          const active = tab === t;
+          const badge = t === "mine" ? counts.mine : t === "swaps" ? counts.swaps : 0;
+          return (
+            <button
+              key={t}
+              onClick={() => pick(t)}
+              aria-current={active ? "page" : undefined}
+              aria-label={tabLabel(t, projectWord, counts.mine, counts.swaps)}
+              className={`relative flex min-w-0 flex-col items-center gap-0.5 rounded-[22px] px-0.5 py-2 text-[10px] font-black transition active:scale-95 ${active ? "glass-active text-cream" : "text-ink/70"}`}
+            >
+              <Icon size={19} strokeWidth={2.4} />
+              <span className="w-full truncate text-center leading-none">{PHONE_LABEL[t] || `${projectWord.toLowerCase()}s`}</span>
+              {badge > 0 && (
+                <span className="absolute top-0.5 right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-pink px-1 text-[9px] text-cream ring-2 ring-white/80">{badge}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 function Projects({ ws, open, newOne }: { ws: Workspace; open: (id: string) => void; newOne: () => void }) {
   return (
-    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
       {ws.projects.map((p, i) => {
         const pr = progress(ws, p.id);
         const risk = projectRisk(ws, p);
@@ -424,8 +487,8 @@ function Team({ ws, toast, invites, onInvited }: { ws: Workspace; toast: (s: str
   const limit = ws.config.overloadThreshold || 100;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {ws.members.map((m, i) => {
           const pct = loadPercent(ws, m.id);
           return (
@@ -493,7 +556,7 @@ function Swaps({ ws, toast }: { ws: Workspace; toast: (s: string) => void }) {
               <span className="rounded-full bg-ink/6 px-2 py-0.5 text-[10px] font-black uppercase">{sw.status}</span>
             </div>
             {sw.status === "open" && (
-              <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {opts.map((o, i) => {
                   const m = ws.members.find((x) => x.id === o.memberId)!;
                   return (
@@ -569,7 +632,7 @@ function Ledger({ ws }: { ws: Workspace }) {
 function Setup({ ws }: { ws: Workspace }) {
   const c = ws.config;
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <div className="card p-6">
         <div className="flex items-center gap-2">
           <span className="display-soft text-2xl">how your workspace tuned itself</span>
