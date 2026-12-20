@@ -3,7 +3,8 @@
 import { Field } from "@/components/Field";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Building2, GraduationCap, Sparkles, X } from "lucide-react";
 import ShaderBg from "@/components/ShaderBg";
@@ -39,7 +40,7 @@ const FIRM_STEPS: { title: string; blurb: string; fields: Field[] }[] = [
     title: "the basics",
     blurb: "who are you?",
     fields: [
-      { key: "firmName", label: "firm name", placeholder: "Nimbus Labs", required: true },
+      { key: "firmName", label: "firm name", placeholder: "Acme Studio", required: true },
       { key: "industry", label: "industry", placeholder: "IT services, marketing agency, architecture…", required: true },
       { key: "size", label: "size", placeholder: "12 people", options: ["1–10 people", "11–50 people", "51–200 people", "200+ people"], required: true },
       { key: "location", label: "location / time zone", placeholder: "Mumbai, IST" },
@@ -74,10 +75,20 @@ const FIRM_STEPS: { title: string; blurb: string; fields: Field[] }[] = [
   },
 ];
 
-export default function Onboarding() {
+export default function OnboardingPage() {
+  return (
+    <Suspense fallback={null}>
+      <Onboarding />
+    </Suspense>
+  );
+}
+
+function Onboarding() {
   const router = useRouter();
   const addWorkspace = useStore((s) => s.addWorkspace);
-  const [mode, setMode] = useState<Mode | null>(null);
+  // the homepage cards link here with ?type=student or ?type=firm, so skip the "who's using this?" step
+  const type = useSearchParams().get("type");
+  const [mode, setMode] = useState<Mode | null>(type === "student" || type === "firm" ? type : null);
   const [step, setStep] = useState(0);
   const [firm, setFirm] = useState<FirmProfile>(blankFirm);
   const [student, setStudent] = useState<StudentProfile>({ teamName: "", institution: "", projectType: "School project" });
@@ -86,7 +97,6 @@ export default function Onboarding() {
   const [config, setConfig] = useState<(WorkspaceConfig & { source: "ai" | "offline"; checks: string[] }) | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-
   const totalSteps = mode === "firm" ? FIRM_STEPS.length + 2 : 3; // + you + preview
 
   function validFirmStep() {
@@ -260,7 +270,7 @@ export default function Onboarding() {
                         </label>
                       ))}
                     </div>
-                    <p className="mt-4 text-xs text-cream/70">demo tip: use a made-up firm. no real employee or client data.</p>
+                    <p className="mt-4 text-xs text-cream/70">tip: you can start with a small made-up firm and edit it later.</p>
                   </>
                 )}
 
@@ -270,7 +280,7 @@ export default function Onboarding() {
                     <h2 className="display text-5xl text-cream drop-shadow">your team</h2>
                     <div className="mt-6 space-y-4">
                       <Field label="Team name (required)" light><input value={student.teamName} onChange={(e) => setStudent({ ...student, teamName: e.target.value })} placeholder="e.g. Byte Squad…" autoComplete="off" className="w-full rounded-2xl bg-cream px-4 py-3 font-bold placeholder:text-ink/35" /></Field>
-                      <Field label="School or college (optional)" light><input value={student.institution} onChange={(e) => setStudent({ ...student, institution: e.target.value })} placeholder="e.g. Demo High School…" autoComplete="off" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" /></Field>
+                      <Field label="School or college (optional)" light><input value={student.institution} onChange={(e) => setStudent({ ...student, institution: e.target.value })} placeholder="e.g. Greenfield High School…" autoComplete="off" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" /></Field>
                       <div className="flex flex-wrap gap-2">
                         {["School project", "Hackathon", "College club", "Competition"].map((t) => (
                           <button key={t} onClick={() => setStudent({ ...student, projectType: t })} className={`rounded-full px-3.5 py-1.5 text-sm font-bold ${student.projectType === t ? "bg-ink text-cream" : "bg-cream/90"}`}>

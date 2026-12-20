@@ -50,7 +50,7 @@ export function HelpGuide() {
                 </li>
               ))}
             </ol>
-            <p className="mt-4 rounded-2xl bg-mint/40 p-3 text-sm font-semibold">In the demo, nothing is saved anywhere but your own browser. The reset button (↺) puts everything back.</p>
+            <p className="mt-4 rounded-2xl bg-mint/40 p-3 text-sm font-semibold">Your team is saved in your own browser on this device. Log in or sign up on the home page so teammates can find you by your @username.</p>
             <button onClick={() => setOpen(false)} className="mt-4 w-full rounded-full bg-pink py-3 font-black text-cream">Got it</button>
           </div>
         </div>
