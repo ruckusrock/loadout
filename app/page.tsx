@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
-import { ArrowRight, ArrowUpRight, Menu, X, Building2, GraduationCap, Sparkles, Sun, Moon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Menu, X, Building2, GraduationCap, Sparkles } from "lucide-react";
 import { FadingBackdrop } from "@/components/FadingBackdrop";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { HowItWorks } from "@/components/HowItWorks";
 import { MemberAuth } from "@/components/member/MemberAuth";
 import { Avatar, SpinBadge, Squiggle, Sticker } from "@/components/bits";
@@ -76,16 +77,7 @@ export default function Home() {
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              aria-pressed={dark}
-              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-              title={dark ? "Switch to light mode" : "Switch to dark mode"}
-              className="flex h-9 items-center gap-1.5 rounded-full border-2 border-cream px-2.5 text-[12px] font-bold transition hover:bg-cream hover:text-pink sm:px-3"
-            >
-              {dark ? <Sun size={15} aria-hidden /> : <Moon size={15} aria-hidden />}
-              <span className="hidden sm:inline">{dark ? "Light" : "Dark"}</span>
-            </button>
+            <ThemeToggle dark={dark} onToggle={toggleTheme} />
             <button onClick={toStart} className="rounded-full border-2 border-cream px-4 py-1.5 text-[12px] font-bold transition hover:bg-cream hover:text-pink">
               Create a team
             </button>
