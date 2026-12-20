@@ -32,7 +32,25 @@ export function Auth({ compact = false }: { compact?: boolean } = {}) {
   const [busy, setBusy] = useState(false);
   const username = f.username.trim().toLowerCase().replace(/^@/, "");
 
+  // checked on the page before anything is sent, so each missing field gets a clear message
+  function missing(): string {
+    if (!f.username.trim()) return mode === "login" ? "type your @username or email" : "pick a username";
+    if (mode === "login") return f.password ? "" : "type your password";
+    if (!f.password) return "pick a password (6+ characters)";
+    if (f.password.length < 6) return "password needs 6+ characters";
+    if (!f.email.trim()) return "add your email (it stays private, it's for password resets)";
+    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return "enter a valid email, like you@gmail.com";
+    if (!f.displayName.trim()) return "add a display name";
+    if (!skills.length) return "add at least one skill";
+    return "";
+  }
+
   async function go() {
+    const problem = missing();
+    if (problem) {
+      setErr(problem);
+      return;
+    }
     setErr("");
     setBusy(true);
     try {
@@ -131,6 +149,8 @@ export function Auth({ compact = false }: { compact?: boolean } = {}) {
                   autoComplete="username"
                   spellCheck={false}
                   autoCapitalize="none"
+                  required
+                  aria-required="true"
                   className={`${input} pl-8`}
                 />
               </div>
@@ -143,6 +163,8 @@ export function Auth({ compact = false }: { compact?: boolean } = {}) {
                   placeholder="you@gmail.com…"
                   type="email"
                   name="email"
+                  required
+                  aria-required="true"
                   autoComplete="email"
                   spellCheck={false}
                   autoCapitalize="none"
@@ -192,6 +214,8 @@ export function Auth({ compact = false }: { compact?: boolean } = {}) {
                       }
                       placeholder="e.g. Riya…"
                       name="nickname"
+                      required
+                      aria-required="true"
                       autoComplete="nickname"
                       className={input}
                     />
@@ -229,6 +253,8 @@ export function Auth({ compact = false }: { compact?: boolean } = {}) {
                 onChange={(e) => setF({ ...f, password: e.target.value })}
                 placeholder={mode === "login" ? "your password…" : "6+ characters…"}
                 name="password"
+                required
+                aria-required="true"
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
                 className={input}
                 onKeyDown={(e) => e.key === "Enter" && go()}
