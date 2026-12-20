@@ -23,7 +23,7 @@ function Card({ n, t, d, i }: { n: string; t: string; d: string; i: number }) {
 }
 
 /** "How it works": the page scrolls down, the six steps slide sideways, so no card is ever cut off. */
-export function HowItWorks() {
+export function HowItWorks({ dark = false }: { dark?: boolean }) {
   const reduce = useReducedMotion();
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -51,10 +51,10 @@ export function HowItWorks() {
 
   const heading = (
     <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-      <h2 className="display text-[clamp(40px,7vw,96px)] text-cream">
+      <h2 className={`display text-[clamp(40px,7vw,96px)] ${dark ? "text-cream" : ""}`}>
         how it <span className="text-pink">works</span>
       </h2>
-      <p className="mt-2 text-sm font-bold text-cream/70">six steps, from “who are you?” to one finished project.</p>
+      <p className={`mt-2 text-sm font-bold ${dark ? "text-cream/70" : "text-ink/60"}`}>six steps, from “who are you?” to one finished project.</p>
     </div>
   );
 
@@ -77,10 +77,10 @@ export function HowItWorks() {
           {steps.map(([n, t, d], i) => <Card key={n} n={n} t={t} d={d} i={i} />)}
         </motion.div>
         <div className="mx-auto mt-10 flex w-full max-w-6xl items-center gap-3 px-5 sm:px-8">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
+          <div className={`h-1.5 flex-1 overflow-hidden rounded-full ${dark ? "bg-white/15" : "bg-ink/10"}`}>
             <motion.div className="h-full rounded-full bg-gradient-to-r from-pink to-mint-deep" style={{ width: bar }} />
           </div>
-          <span className="text-xs font-bold text-cream/60">keep scrolling ↓</span>
+          <span className={`text-xs font-bold ${dark ? "text-cream/60" : "text-ink/50"}`}>keep scrolling ↓</span>
         </div>
       </div>
     </section>
