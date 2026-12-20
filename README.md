@@ -14,19 +14,25 @@ Student project teams split work unevenly and miss deadlines. Loadout breaks a p
 
 Onboarding asks **Student project team** (quick setup) or **Firm** (full firm profile → AI tunes phases, skills, vocabulary, workflow and overload rules).
 
+## Evidence and tests
+- **`/evidence` page:** who it's for, cited research, a comparison with chat groups and task boards, sample-case results and user tests (filled in only after real tests; edit `lib/evidence.ts`).
+- **`npx tsx scripts/sample-cases.ts`:** runs made-up teams through "split evenly", "most skilled gets it" and Loadout's engine.
+- **`node scripts/bad-input-test.mjs http://localhost:3000`:** sends awkward input to every AI route and fails on any crash.
+- **`docs/PITCH_SCRIPT.md`:** a timed 75-second pitch script.
+
 ## Run locally
 ```bash
 npm install
-cp .env.example .env.local   # add your GROQ_API_KEY (optional: without it, offline mode)
+cp .env.example .env.local   # add your GEMINI_API_KEY from Google AI Studio (optional: without it, offline mode)
 # the people directory uses an in-memory store locally; on Vercel it needs Upstash Redis (Storage tab)
 npm run dev
 ```
 
 ## Deploy (public, no login)
-Deploy to Vercel, connect an **Upstash for Redis** database from the project's Storage tab (it adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`), and set `GROQ_API_KEY` in the project's environment variables. The demo buttons on the homepage load fictional data, so judges never need an account.
+Deploy to Vercel, connect an **Upstash for Redis** database from the project's Storage tab (it adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`), and set `GEMINI_API_KEY` (from https://aistudio.google.com/apikey) in the project's environment variables. On Netlify: Project configuration → Environment variables. The demo buttons on the homepage load fictional data, so judges never need an account.
 
 ## How the AI is used
-Runs on **Groq** (`openai/gpt-oss-120b`, strict JSON-schema mode), called only from server routes.
+Runs on **Google AI Studio (Gemini)**: `gemini-3.8-flash`, falling back to `gemini-3.5-flash-lite`, with JSON-schema output. It's called only from server routes, so the key never reaches the browser.
 
 | Feature | Route | What the AI does | Checks applied |
 |---|---|---|---|

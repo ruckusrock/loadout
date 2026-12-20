@@ -1,5 +1,7 @@
 "use client";
 
+import { ask } from "@/components/Dialog";
+import { Field } from "@/components/Field";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -178,7 +180,7 @@ function Auth() {
           : [...s, { name, level: 3 }],
     );
   const input =
-    "w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 text-sm outline-none focus:border-pink";
+    "w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 text-sm outline-none focus:border-pink focus-visible:ring-2 focus-visible:ring-pink/40";
 
   if (saved)
     return (
@@ -224,29 +226,39 @@ function Auth() {
               ))}
             </div>
             <div className="mt-5 space-y-3">
+              <Field label={mode === "login" ? "Username or email" : "Pick a username"}>
               <div className="relative">
-                <span className="absolute top-3 left-4 text-sm font-black text-pink">
+                <span aria-hidden className="absolute top-3 left-4 text-sm font-black text-pink">
                   @
                 </span>
                 <input
                   value={f.username}
                   onChange={(e) => setF({ ...f, username: e.target.value })}
                   placeholder={
-                    mode === "login" ? "username or email" : "username"
+                    mode === "login" ? "e.g. riya or riya@gmail.com…" : "e.g. riya_codes…"
                   }
+                  name="username"
+                  autoComplete="username"
+                  spellCheck={false}
                   autoCapitalize="none"
                   className={`${input} pl-8`}
                 />
               </div>
+              </Field>
               {mode === "signup" && (
+                <Field label="Email (kept private, only for password resets)">
                 <input
                   value={f.email}
                   onChange={(e) => setF({ ...f, email: e.target.value })}
-                  placeholder="email (e.g. you@gmail.com), private, for resets"
+                  placeholder="you@gmail.com…"
                   type="email"
+                  name="email"
+                  autoComplete="email"
+                  spellCheck={false}
                   autoCapitalize="none"
                   className={input}
                 />
+                </Field>
               )}
               {mode === "signup" && (
                 <>
@@ -279,24 +291,31 @@ function Auth() {
                       onChange={(e) =>
                         setF({ ...f, emoji: e.target.value.slice(0, 2) })
                       }
-                      className={`${input.replace("w-full", "w-16")} shrink-0 text-center`}
-                      aria-label="emoji"
+                      className={`${input.replace("w-full", "w-16")} shrink-0 self-end text-center`}
+                      aria-label="Your emoji"
                     />
+                    <Field label="Display name (a nickname is fine)" className="flex-1">
                     <input
                       value={f.displayName}
                       onChange={(e) =>
                         setF({ ...f, displayName: e.target.value })
                       }
-                      placeholder="display name (a nickname is fine)"
+                      placeholder="e.g. Riya…"
+                      name="nickname"
+                      autoComplete="nickname"
                       className={input}
                     />
+                    </Field>
                   </div>
+                  <Field label="What you do">
                   <input
                     value={f.role}
                     onChange={(e) => setF({ ...f, role: e.target.value })}
-                    placeholder="what you do (e.g. frontend dev)"
+                    placeholder="e.g. frontend dev…"
+                    autoComplete="off"
                     className={input}
                   />
+                  </Field>
                   <div>
                     <div className="text-xs font-bold text-ink/50">
                       skills (tap the dots to set your level)
@@ -370,14 +389,18 @@ function Auth() {
                   </label>
                 </>
               )}
+              <Field label="Password">
               <input
                 type="password"
                 value={f.password}
                 onChange={(e) => setF({ ...f, password: e.target.value })}
-                placeholder="password"
+                placeholder={mode === "login" ? "your password…" : "6+ characters…"}
+                name="password"
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
                 className={input}
                 onKeyDown={(e) => e.key === "Enter" && go()}
               />
+              </Field>
               {mode === "signup" && (
                 <p className="text-[11px] text-ink/50">
                   your profile is public in the directory (your email
@@ -521,6 +544,7 @@ function Dashboard({ username }: { username: string }) {
   return (
     <div>
       <Confetti burst={burst} />
+      <div aria-live="polite" role="status" className="sr-only">{toast}</div>
       <AnimatePresence>
         {toast && (
           <motion.div
@@ -889,7 +913,7 @@ function TeamSpace({
   say: (s: string) => void;
 }) {
   async function stuck(t: Task, on: boolean) {
-    const reason = on ? window.prompt(`what's blocking "${t.title}"? your lead sees this right away.`)?.trim() : "";
+    const reason = on ? await ask({ title: `What's blocking “${t.title}”?`, body: "Your lead sees this straight away.", input: { label: "What's in the way", placeholder: "e.g. waiting for the menu data from Kabir…" }, confirm: "Ask for help" }) : "";
     if (on && !reason) return;
     try {
       await social("stuck", { username, teamId: team.invite.teamId, taskId: t.id, reason: reason || undefined });
@@ -1128,25 +1152,31 @@ function SubmitModal({
               </div>
               <div className="display mt-1 text-3xl">{task.title}</div>
             </div>
-            <button onClick={close} className="rounded-full bg-cream/20 p-1.5">
-              <X size={16} />
+            <button onClick={close} aria-label="Close" className="rounded-full bg-cream/20 p-1.5">
+              <X size={16} aria-hidden />
             </button>
           </div>
           {!review ? (
             <div className="mt-5 space-y-3">
+              <Field label="What did you do?" light>
               <textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 rows={4}
-                placeholder="what did you do? mention each 'done means' point."
-                className="w-full rounded-2xl bg-cream p-3 text-sm text-ink outline-none"
+                placeholder="mention each “done means” point…"
+                className="w-full rounded-2xl bg-cream p-3 text-sm text-ink"
               />
+              </Field>
+              <Field label="Link to your work (optional)" light>
               <input
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
-                placeholder="link to your work (optional)"
-                className="w-full rounded-2xl bg-cream px-3 py-2.5 text-sm text-ink outline-none"
+                placeholder="https://…"
+                type="url"
+                inputMode="url"
+                className="w-full rounded-2xl bg-cream px-3 py-2.5 text-sm text-ink"
               />
+              </Field>
               {err && <p className="text-sm font-bold text-mint">{err}</p>}
               <button
                 disabled={busy}

@@ -13,7 +13,6 @@
     "@shadergradient/react": "^2.4.20",
     "@upstash/redis": "^1.41.1",
     "camera-controls": "^2.9.0",
-    "groq-sdk": "^1.6.0",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "next": "16.5.3",

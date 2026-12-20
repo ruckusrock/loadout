@@ -1,5 +1,7 @@
 "use client";
 
+import { ask } from "@/components/Dialog";
+import { Field } from "@/components/Field";
 import { useCallback, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Plus, Sparkles, X } from "lucide-react";
@@ -37,6 +39,7 @@ function useToast() {
     setTimeout(() => setMsg((m) => (m === s ? null : m)), 3200);
   }, []);
   const node = (
+    <div aria-live="polite" role="status">
     <AnimatePresence>
       {msg && (
         <motion.div
@@ -49,6 +52,7 @@ function useToast() {
         </motion.div>
       )}
     </AnimatePresence>
+    </div>
   );
   return { toast, node };
 }
@@ -378,14 +382,16 @@ function Composer({ ws, close, done, toast }: { ws: Workspace; close: () => void
               >
                 ✨ fill an example
               </button>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="title" className="mt-4 w-full rounded-2xl bg-cream px-4 py-3 font-bold text-ink placeholder:text-ink/35" />
+              <Field label="Project name" light className="mt-4"><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Canteen pre-order app…" aria-label="Project title" className="w-full rounded-2xl bg-cream px-4 py-3 font-bold text-ink placeholder:text-ink/35" /></Field>
+              <Field label="What needs building? A few lines is enough" light className="mt-3">
               <textarea
                 value={brief}
                 onChange={(e) => setBrief(e.target.value)}
                 rows={5}
                 placeholder="what are we building, for who, anything important…"
-                className="mt-3 w-full rounded-2xl bg-cream px-4 py-3 text-sm text-ink placeholder:text-ink/35"
+                className="w-full rounded-2xl bg-cream px-4 py-3 text-sm text-ink placeholder:text-ink/35"
               />
+              </Field>
               <label className="mt-3 flex items-center gap-3 text-sm font-bold">
                 deadline in
                 <input type="number" min={3} max={180} value={days} onChange={(e) => setDays(Math.max(3, Math.min(180, Number(e.target.value) || 3)))} className="w-20 rounded-xl bg-cream px-3 py-2 text-ink" />
@@ -406,7 +412,7 @@ function Composer({ ws, close, done, toast }: { ws: Workspace; close: () => void
 function Team({ ws, toast, invites, onInvited }: { ws: Workspace; toast: (s: string) => void; invites: Invite[]; onInvited: () => void }) {
   const remove = async (id: string) => {
     const m = ws.members.find((x) => x.id === id);
-    if (!window.confirm(`remove ${m?.name ?? "them"} from ${ws.name}? their open tasks go back to the pool.`)) return;
+    if (!(await ask({ title: `Remove ${m?.name ?? "them"} from ${ws.name}?`, body: "Their open tasks go back to the pool so you can give them to someone else.", confirm: "Remove", danger: true }))) return;
     try {
       await removeFromTeam(ws, id);
       toast(`${m?.name} removed${m?.username && ws.mode === "firm" ? `. @${m.username} is free to join another firm` : ""}`);
@@ -436,7 +442,7 @@ function Team({ ws, toast, invites, onInvited }: { ws: Workspace; toast: (s: str
                   </div>
                 </div>
                 {!m.isAdmin && (
-                  <button onClick={() => remove(m.id)} className="text-ink/30 hover:text-pink" title="remove">
+                  <button onClick={() => remove(m.id)} className="text-ink/30 hover:text-pink" title="remove" aria-label={`Remove ${m.name}`}>
                     <X size={16} />
                   </button>
                 )}

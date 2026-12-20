@@ -90,7 +90,7 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
       {step === "ask" ? (
         <>
           <p className="text-sm text-ink/60">enter your @username or email. we&apos;ll send a reset code to your email.</p>
-          <input value={id} onChange={(e) => setId(e.target.value)} placeholder="@username or email" autoCapitalize="none" className={input} onKeyDown={(e) => e.key === "Enter" && send()} />
+          <input value={id} onChange={(e) => setId(e.target.value)} placeholder="@username or email" aria-label="Username or email" name="username" autoComplete="username" spellCheck={false} autoCapitalize="none" className={input} onKeyDown={(e) => e.key === "Enter" && send()} />
           <button disabled={busy || id.trim().length < 3} onClick={send} className="w-full rounded-full bg-pink py-3 font-black text-cream disabled:opacity-50">
             {busy ? "…" : "send me a code"}
           </button>
@@ -101,9 +101,9 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
       ) : (
         <>
           {note && <p className="rounded-2xl bg-mint/40 p-3 text-xs">{note}</p>}
-          {!note && <input value={id} onChange={(e) => setId(e.target.value)} placeholder="@username or email" autoCapitalize="none" className={input} />}
-          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="6-digit code or recovery code" autoCapitalize="characters" className={`${input} font-mono tracking-wider`} />
-          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="new password (6+ characters)" className={input} onKeyDown={(e) => e.key === "Enter" && reset()} />
+          {!note && <input value={id} onChange={(e) => setId(e.target.value)} placeholder="@username or email" aria-label="Username or email" name="username" autoComplete="username" spellCheck={false} autoCapitalize="none" className={input} />}
+          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="6-digit code or recovery code" aria-label="Reset code or recovery code" autoComplete="one-time-code" spellCheck={false} autoCapitalize="characters" className={`${input} font-mono tracking-wider`} />
+          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="new password (6+ characters)" aria-label="New password" autoComplete="new-password" className={input} onKeyDown={(e) => e.key === "Enter" && reset()} />
           <button disabled={busy || code.trim().length < 6 || pw.length < 6 || id.trim().length < 3} onClick={reset} className="w-full rounded-full bg-pink py-3 font-black text-cream disabled:opacity-50">
             {busy ? "…" : "set new password"}
           </button>
@@ -145,7 +145,7 @@ export function EmailGate({ username, onSaved }: { username: string; onSaved: ()
       <p className="mt-2 text-sm text-ink/60">
         add your email to keep going, @{username}. it&apos;s only for resetting your password: it stays private and never shows in the directory.
       </p>
-      <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@gmail.com" type="email" autoCapitalize="none" className={`${input} mt-4`} onKeyDown={(e) => e.key === "Enter" && save()} />
+      <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@gmail.com" aria-label="Email" type="email" autoComplete="email" spellCheck={false} autoCapitalize="none" className={`${input} mt-4`} onKeyDown={(e) => e.key === "Enter" && save()} />
       {err && <p className="mt-2 text-sm font-bold text-pink">{err}</p>}
       <button disabled={busy || !email.includes("@")} onClick={save} className="mt-4 w-full rounded-full bg-pink py-3 font-black text-cream disabled:opacity-50">
         {busy ? "…" : "save & continue"}
@@ -213,8 +213,8 @@ export function AccountCard({ username, email, onChanged }: { username: string; 
       </div>
       {open && (
         <div className="mt-4 flex flex-wrap gap-2">
-          {open === "email" && <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="new email" type="email" className={`${input} sm:max-w-xs`} />}
-          <input value={pw} onChange={(e) => setPw(e.target.value)} placeholder="current password" type="password" className={`${input} sm:max-w-xs`} onKeyDown={(e) => e.key === "Enter" && go()} />
+          {open === "email" && <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="new email" aria-label="New email" type="email" autoComplete="email" spellCheck={false} className={`${input} sm:max-w-xs`} />}
+          <input value={pw} onChange={(e) => setPw(e.target.value)} placeholder="current password" aria-label="Current password" type="password" autoComplete="current-password" className={`${input} sm:max-w-xs`} onKeyDown={(e) => e.key === "Enter" && go()} />
           <button onClick={go} className="rounded-full bg-pink px-5 py-2 text-sm font-black text-cream">
             {open === "email" ? "save email" : "make new code"}
           </button>
@@ -250,8 +250,8 @@ export function PasswordGate({ username, onSaved }: { username: string; onSaved:
       <KeyRound className="text-pink" size={30} />
       <h2 className="display mt-3 text-3xl">pick your own password</h2>
       <p className="mt-2 text-sm text-ink/60">you logged in with a one-time password, @{username}. choose a new one to keep going.</p>
-      <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="new password (6+ characters)" className={`${input} mt-4`} />
-      <input type="password" value={again} onChange={(e) => setAgain(e.target.value)} placeholder="type it again" className={`${input} mt-2`} onKeyDown={(e) => e.key === "Enter" && save()} />
+      <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="new password (6+ characters)" aria-label="New password" autoComplete="new-password" className={`${input} mt-4`} />
+      <input type="password" value={again} onChange={(e) => setAgain(e.target.value)} placeholder="type it again" aria-label="New password again" autoComplete="new-password" className={`${input} mt-2`} onKeyDown={(e) => e.key === "Enter" && save()} />
       {err && <p className="mt-2 text-sm font-bold text-pink">{err}</p>}
       <button disabled={busy || pw.length < 6 || !again} onClick={save} className="mt-4 w-full rounded-full bg-pink py-3 font-black text-cream disabled:opacity-50">
         {busy ? "…" : "save & continue"}

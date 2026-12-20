@@ -6,6 +6,8 @@ import { RotateCcw } from "lucide-react";
 import { useHydrated, useStore } from "@/lib/store";
 import { Avatar } from "./bits";
 import { MuteButton } from "./MuteButton";
+import { HelpGuide } from "./HelpGuide";
+import { ask } from "./Dialog";
 
 export function useAIStatus() {
   const [on, setOn] = useState<boolean | null>(null);
@@ -59,6 +61,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="ml-auto flex items-center gap-2">
+            <HelpGuide />
             <MuteButton />
             <span
               title={ai ? "Live AI is connected" : "AI not connected: the offline planner is used"}
@@ -70,13 +73,22 @@ export default function AppShell({ children }: { children: ReactNode }) {
             </span>
             {isDemo && (
               <button
-                onClick={() => {
-                  resetDemos();
+                onClick={async () => {
+                  if (
+                    await ask({
+                      title: "Start the demo again?",
+                      body: "Every change you made in the demo is undone and the made-up teams go back to how they started.",
+                      confirm: "Reset demo",
+                      danger: true,
+                    })
+                  )
+                    resetDemos();
                 }}
                 title="Reset demo data"
+                aria-label="Reset demo data"
                 className="rounded-full border border-cream/40 p-1.5 transition hover:bg-cream/20"
               >
-                <RotateCcw size={14} />
+                <RotateCcw size={14} aria-hidden />
               </button>
             )}
             <span className="flex items-center gap-2 rounded-full bg-cream py-1 pr-3 pl-1 text-sm font-bold text-ink">

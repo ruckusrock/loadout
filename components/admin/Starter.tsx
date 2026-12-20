@@ -28,6 +28,7 @@ export function Starter({ ws, invites, go }: { ws: Workspace; invites: Invite[];
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card relative mt-4 p-5">
       <button
         title="hide"
+        aria-label="Hide the getting-started checklist"
         onClick={() => {
           localStorage.setItem(key, "1");
           window.dispatchEvent(new StorageEvent("storage"));

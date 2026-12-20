@@ -1,5 +1,6 @@
 "use client";
 
+import { Field } from "@/components/Field";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -266,8 +267,8 @@ export default function Onboarding() {
                   <>
                     <h2 className="display text-5xl text-cream drop-shadow">your team</h2>
                     <div className="mt-6 space-y-4">
-                      <input value={student.teamName} onChange={(e) => setStudent({ ...student, teamName: e.target.value })} placeholder="team name *" className="w-full rounded-2xl bg-cream px-4 py-3 font-bold placeholder:text-ink/35" />
-                      <input value={student.institution} onChange={(e) => setStudent({ ...student, institution: e.target.value })} placeholder="school / college (optional)" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" />
+                      <Field label="Team name (required)" light><input value={student.teamName} onChange={(e) => setStudent({ ...student, teamName: e.target.value })} placeholder="e.g. Byte Squad…" autoComplete="off" className="w-full rounded-2xl bg-cream px-4 py-3 font-bold placeholder:text-ink/35" /></Field>
+                      <Field label="School or college (optional)" light><input value={student.institution} onChange={(e) => setStudent({ ...student, institution: e.target.value })} placeholder="e.g. Demo High School…" autoComplete="off" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" /></Field>
                       <div className="flex flex-wrap gap-2">
                         {["School project", "Hackathon", "College club", "Competition"].map((t) => (
                           <button key={t} onClick={() => setStudent({ ...student, projectType: t })} className={`rounded-full px-3.5 py-1.5 text-sm font-bold ${student.projectType === t ? "bg-ink text-cream" : "bg-cream/90"}`}>
@@ -286,10 +287,10 @@ export default function Onboarding() {
                     <p className="mt-1 text-cream/85">you&apos;re the {mode === "firm" ? "admin (manager)" : "team lead"}. add teammates after.</p>
                     <div className="mt-6 space-y-3">
                       <div className="flex gap-2">
-                        <input value={me.emoji} onChange={(e) => setMe({ ...me, emoji: e.target.value.slice(0, 2) })} className="w-16 rounded-2xl bg-cream px-2 py-3 text-center text-xl" />
-                        <input value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} placeholder="your name *" className="flex-1 rounded-2xl bg-cream px-4 py-3 font-bold placeholder:text-ink/35" />
+                        <input value={me.emoji} aria-label="Your emoji" onChange={(e) => setMe({ ...me, emoji: e.target.value.slice(0, 2) })} className="w-16 self-end rounded-2xl bg-cream px-2 py-3 text-center text-xl" />
+                        <Field label="Your name (required)" light className="flex-1"><input value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} placeholder="e.g. Aarav…" name="name" autoComplete="given-name" className="w-full rounded-2xl bg-cream px-4 py-3 font-bold placeholder:text-ink/35" /></Field>
                       </div>
-                      <input value={me.role} onChange={(e) => setMe({ ...me, role: e.target.value })} placeholder="your role (optional)" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" />
+                      <Field label="Your role (optional)" light><input value={me.role} onChange={(e) => setMe({ ...me, role: e.target.value })} placeholder="e.g. team lead…" autoComplete="off" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" /></Field>
                       <label className="flex items-center gap-3 text-sm font-bold text-cream">
                         hours you can do yourself / week
                         <input type="number" value={me.hours} onChange={(e) => setMe({ ...me, hours: Number(e.target.value) || 1 })} className="w-20 rounded-xl bg-cream px-3 py-2 text-ink" />

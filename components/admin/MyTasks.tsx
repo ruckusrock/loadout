@@ -129,7 +129,8 @@ function MyTask({ ws, task, onDone }: { ws: Workspace; task: Task; onDone: () =>
               setReview(null);
             }}
             rows={3}
-            placeholder="what did you do? mention each 'done means' point."
+            placeholder="what did you do? mention each “done means” point…"
+            aria-label="What did you do?"
             className="w-full rounded-2xl border border-ink/10 p-3 text-sm outline-none focus:border-pink"
           />
           {review && (

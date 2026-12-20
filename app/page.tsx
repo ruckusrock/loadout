@@ -1,12 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
-import { ArrowUpRight, Building2, GraduationCap, Sparkles } from "lucide-react";
-import ShaderBg from "@/components/ShaderBg";
+import { motion, useScroll, useTransform } from "motion/react";
+import { ArrowRight, ArrowUpRight, Menu, X, Building2, GraduationCap, Sparkles } from "lucide-react";
+import { FadingBackdrop } from "@/components/FadingBackdrop";
+import { HowItWorks } from "@/components/HowItWorks";
 import { Avatar, SpinBadge, Squiggle, Sticker } from "@/components/bits";
 import { useStore } from "@/lib/store";
+
+const NAV = [
+  ["How it works", "#how"],
+  ["Features", "#features"],
+  ["Firms & teams", "#demo"],
+  ["Why it works", "/evidence"],
+  ["Employees", "/member"],
+] as const;
 
 const line = {
   hidden: { y: "110%" },
@@ -15,6 +25,12 @@ const line = {
 
 export default function Home() {
   const router = useRouter();
+  const hero = useRef<HTMLElement>(null);
+  const extras = useRef<HTMLElement>(null);
+  const [menu, setMenu] = useState(false);
+  // As the background turns white, the white hero text fades out with it, so it never sits unreadable on white.
+  const { scrollYProgress: heroProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
+  const heroFade = useTransform(heroProgress, [0.25, 0.7], [1, 0]);
   const loadDemo = useStore((s) => s.loadDemo);
   const enter = (mode: "student" | "firm") => {
     loadDemo(mode, "admin");
@@ -23,12 +39,10 @@ export default function Home() {
   const toDemo = () => document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <main className="overflow-x-hidden">
+    <main className="overflow-x-clip">
       {/* ───────── HERO ───────── */}
-      <section className="grain relative min-h-[100svh] overflow-hidden text-cream">
-        <ShaderBg />
-        <div className="grid-bg absolute inset-0" />
-        <div className="ribs absolute inset-0 opacity-60" />
+      <FadingBackdrop hero={hero} extras={extras} />
+      <motion.section ref={hero} style={{ opacity: heroFade }} className="grain relative min-h-[100svh] overflow-hidden pb-[45svh] text-cream">
 
         {/* nav */}
         <nav className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 pt-5 sm:px-8">
@@ -40,25 +54,41 @@ export default function Home() {
             </span>
           </Link>
           <div className="hidden items-center gap-2 md:flex">
-            {[
-              ["How it works", "#how"],
-              ["Features", "#features"],
-              ["Firms & teams", "#demo"],
-              ["Employees", "/member"],
-            ].map(([t, h]) => (
+            {NAV.map(([t, h]) => (
               <a key={t} href={h} className="rounded-full border border-cream/40 px-3.5 py-1.5 text-[12px] font-semibold backdrop-blur-sm transition hover:bg-cream hover:text-pink">
                 {t}
               </a>
             ))}
           </div>
-          <button onClick={toDemo} className="rounded-full border-2 border-cream px-4 py-1.5 text-[12px] font-bold transition hover:bg-cream hover:text-pink">
-            Try the demo
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={toDemo} className="rounded-full border-2 border-cream px-4 py-1.5 text-[12px] font-bold transition hover:bg-cream hover:text-pink">
+              Try the demo
+            </button>
+            {/* phones: the links above are hidden, so offer them in a menu */}
+            <button
+              onClick={() => setMenu((v) => !v)}
+              aria-expanded={menu}
+              aria-controls="phone-menu"
+              aria-label={menu ? "Close menu" : "Open menu"}
+              className="grid h-9 w-9 place-items-center rounded-full border-2 border-cream transition hover:bg-cream hover:text-pink md:hidden"
+            >
+              {menu ? <X size={16} aria-hidden /> : <Menu size={16} aria-hidden />}
+            </button>
+          </div>
         </nav>
+        {menu && (
+          <div id="phone-menu" className="relative z-30 mx-5 mt-3 rounded-3xl bg-cream p-2 text-ink shadow-2xl md:hidden">
+            {NAV.map(([t, h]) => (
+              <a key={t} href={h} onClick={() => setMenu(false)} className="block rounded-2xl px-4 py-3 text-[15px] font-bold hover:bg-pink/10">
+                {t}
+              </a>
+            ))}
+          </div>
+        )}
 
         {/* headline */}
-        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] sm:px-8">
-          <h1 className="display text-[clamp(54px,13.4vw,212px)] drop-shadow-[0_6px_30px_rgba(120,0,60,.35)]">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] pb-24 sm:px-8">
+          <h1 className="display max-w-[68vw] text-[clamp(52px,9vw,150px)] drop-shadow-[0_4px_24px_rgba(120,0,60,.55)] max-sm:max-w-none">
             {[
               <>
                 <span className="text-mint">#</span>NOBODY
@@ -84,11 +114,13 @@ export default function Home() {
             and taps you on the shoulder before anyone drowns. that&apos;s it. 😌
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }} className="mt-6 flex flex-wrap gap-3">
-            <button onClick={toDemo} className="group flex items-center gap-2 rounded-full bg-cream py-2 pr-5 pl-2 text-sm font-bold text-pink shadow-xl transition hover:gap-3">
-              <span className="h-7 w-12 rounded-full bg-gradient-to-r from-mint to-mint-deep" />
-              Begin now
+            <button onClick={toDemo} className="group flex items-center gap-2 rounded-full bg-cream py-2 pr-2 pl-5 text-sm font-bold text-pink shadow-xl transition hover:scale-[1.03]">
+              Try the demo
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-pink text-cream transition group-hover:translate-x-0.5">
+                <ArrowRight size={15} />
+              </span>
             </button>
-            <Link href="/onboarding" className="flex items-center gap-1 rounded-full border-2 border-cream/70 px-5 py-2 text-sm font-bold backdrop-blur-sm transition hover:bg-cream/15">
+            <Link href="/onboarding" className="flex items-center gap-1 rounded-full border-2 border-cream/70 px-5 py-2.5 text-sm font-bold backdrop-blur-sm transition hover:bg-cream/15">
               Set up my team <ArrowUpRight size={16} />
             </Link>
           </motion.div>
@@ -96,10 +128,9 @@ export default function Home() {
 
         {/* stickers + squiggles */}
         <div className="pointer-events-none absolute inset-0 z-10 mx-auto max-w-7xl">
-          <Squiggle className="absolute top-[13%] right-[6%] w-[22vw] max-w-[260px] min-w-[120px]" variant={0} delay={0.7} />
-          <Squiggle className="absolute bottom-[14%] left-[38%] hidden w-[16vw] max-w-[200px] -rotate-12 md:block" variant={2} delay={1.1} />
+                    <Squiggle className="absolute top-[30%] right-[3%] hidden w-[11vw] max-w-[150px] rotate-12 lg:block" variant={2} delay={1.1} />
 
-          <div className="pointer-events-auto absolute top-[36%] right-[9%] sm:right-[16%]">
+          <div className="pointer-events-auto absolute top-[12%] right-[4%] hidden lg:block">
             <Sticker rotate={-9} delay={0.8} className="glass-pink w-44 p-4 text-center sm:w-52">
               <div className="mx-auto mb-2 w-fit">
                 <Avatar emoji="🛹" size={58} />
@@ -109,7 +140,7 @@ export default function Home() {
               <div className="mt-2 rounded-full bg-pink/80 px-2 py-1 text-[11px] font-black text-cream">⚠ 132% load</div>
             </Sticker>
           </div>
-          <div className="pointer-events-auto absolute right-[30%] bottom-[9%] hidden sm:block">
+          <div className="pointer-events-auto absolute top-[46%] right-[11%] hidden lg:block">
             <Sticker rotate={8} delay={1.05} className="glass-pink w-52 p-4 text-center">
               <div className="mx-auto mb-2 w-fit">
                 <Avatar emoji="🎨" size={58} />
@@ -124,12 +155,12 @@ export default function Home() {
         <div className="absolute right-5 bottom-6 z-20 sm:right-10 sm:bottom-10">
           <SpinBadge text="try the demo · no sign-up" onClick={toDemo} />
         </div>
-      </section>
+      </motion.section>
 
       {/* ───────── DEMO PICKER ───────── */}
-      <section id="demo" className="grid-bg-ink relative px-5 py-24 sm:px-8">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-bold text-pink">firms & team leads: no login, just poke around.</p>
+      <section id="demo" className="relative px-5 py-40 sm:px-8">
+        <div className="relative mx-auto max-w-6xl">
+          <p className="text-sm font-bold text-pink">school teams and office teams: no login, just poke around.</p>
           <h2 className="display mt-3 text-[clamp(40px,7vw,96px)] text-ink">
             pick your <span className="text-pink">vibe</span>
           </h2>
@@ -173,7 +204,10 @@ export default function Home() {
                   </div>
                   <h3 className="display mt-10 text-6xl">{d.name}</h3>
                   <p className="mt-4 max-w-sm text-cream/85">{d.text}</p>
-                  <div className="mt-8 flex flex-wrap gap-3">
+                  <p className="mt-5 max-w-sm rounded-2xl bg-cream/15 px-4 py-2 text-[13px] font-semibold">
+                    👉 first thing to try: {d.mode === "student" ? "find who is overloaded (red bar), then open the swap request." : "open a project and read why the AI picked each person."}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
                     <button onClick={() => enter(d.mode)} className="rounded-full bg-mint px-5 py-2.5 text-sm font-black text-ink transition hover:scale-105">
                       {d.lead} →
                     </button>
@@ -205,44 +239,13 @@ export default function Home() {
       </section>
 
       {/* ───────── HOW IT WORKS ───────── */}
-      <section id="how" className="relative bg-cream px-5 py-24 sm:px-8">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="display text-[clamp(40px,7vw,96px)]">
-            how it <span className="text-pink">works</span>
-          </h2>
-          <div className="no-scrollbar mt-12 flex snap-x gap-5 overflow-x-auto pb-6">
-            {[
-              ["01", "tell it who you are", "student team or firm. firms fill a full profile and the app tunes itself: phases, skills, words, rules."],
-              ["02", "find your people", "search anyone's @username, skill or role and send a join request. they accept from their own employee portal."],
-              ["03", "drop the project", "one brief. the AI splits it into tasks with skills, hours, order and a clear 'done means…' list."],
-              ["04", "approve the picks", "every pick shows why: skill match, free hours, load after. swap anyone in one tap."],
-              ["05", "everyone just does their bit", "employees log in and see their tasks. before they submit, the AI checks it against 'done means…'."],
-              ["06", "it all comes together", "the AI stitches every submission into one preview, spots clashes and gaps, and scores readiness."],
-            ].map(([n, t, d], i) => (
-              <motion.div
-                key={n}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.07 }}
-                className="card w-72 shrink-0 snap-start p-6"
-                style={{ rotate: `${i % 2 ? 1.2 : -1.2}deg` }}
-              >
-                <div className="display text-5xl text-pink">{n}</div>
-                <div className="mt-6 text-lg font-black leading-tight">{t}</div>
-                <p className="mt-2 text-sm text-ink/65">{d}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HowItWorks />
 
       {/* ───────── FEATURES ───────── */}
-      <section id="features" className="grain relative overflow-hidden bg-pink px-5 py-24 text-cream sm:px-8">
-        <div className="grid-bg absolute inset-0" />
+      <section id="features" ref={extras} className="relative px-5 pt-[40svh] pb-40 text-ink sm:px-8">
         <div className="relative mx-auto max-w-6xl">
           <h2 className="display text-[clamp(40px,7vw,96px)]">
-            the <span className="text-mint">extras</span>
+            the <span className="text-pink">extras</span>
           </h2>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -262,19 +265,28 @@ export default function Home() {
                 whileHover={{ rotate: i % 2 ? 2 : -2, y: -4 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05 }}
-                className="glass rounded-[26px] p-5"
+                className="rounded-[26px] border border-white/70 bg-white/45 p-5 shadow-[0_10px_40px_rgba(0,90,70,.12)] backdrop-blur-md"
               >
                 <div className="text-3xl">{e}</div>
                 <div className="mt-4 text-base font-black">{t}</div>
-                <p className="mt-1 text-sm text-cream/85">{d}</p>
+                <p className="mt-1 text-sm text-ink/75">{d}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <footer className="bg-ink px-5 py-10 text-center text-xs text-cream/60 sm:px-8">
-        loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · every person, team and firm in the demo is made up
+      <section className="relative px-5 py-24 text-center sm:px-8">
+        <p className="mx-auto max-w-2xl text-lg font-bold text-ink">
+          In one study of 677 engineering students, 85% had hit a team problem in the past year, most often a “slacker teammate”.
+        </p>
+        <Link href="/evidence" className="mt-3 inline-block text-sm font-bold text-pink underline decoration-2 underline-offset-4">
+          see the research, sources and test results →
+        </Link>
+      </section>
+
+            <footer className="relative px-5 pt-6 pb-12 text-center text-xs text-ink/60 sm:px-8">
+        loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · every person, team and firm in the demo is made up · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
       </footer>
     </main>
   );

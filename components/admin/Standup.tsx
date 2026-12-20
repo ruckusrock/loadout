@@ -125,6 +125,7 @@ export function Standup({ ws, stuck, toast }: { ws: Workspace; stuck: Stuck[]; t
                         <span className="flex-1 italic">“{p.nudge}”</span>
                         <button
                           title="copy message"
+                          aria-label="Copy message"
                           onClick={() => {
                             navigator.clipboard?.writeText(p.nudge).catch(() => null);
                             toast(`copied a message for ${p.name}`);

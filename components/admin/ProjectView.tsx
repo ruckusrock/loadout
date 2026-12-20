@@ -1,5 +1,6 @@
 "use client";
 
+import { ask } from "@/components/Dialog";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, ChevronDown, Layers, RefreshCw, Sparkles, Undo2, Wand2 } from "lucide-react";
@@ -49,7 +50,7 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
 
   /** Ask the AI for a fresh split of the work that isn't approved yet. */
   async function refreshSplit() {
-    if (!window.confirm(`get a fresh AI split for the ${pending} draft task${pending > 1 ? "s" : ""}? approved tasks stay as they are.`)) return;
+    if (!(await ask({ title: `Get a fresh AI split for the ${pending} draft task${pending > 1 ? "s" : ""}?`, body: "Tasks you already approved stay exactly as they are.", confirm: "Re-split" }))) return;
     setSplitting(true);
     const locked = tasks.filter((t) => t.approved);
     const drafts = tasks.filter((t) => !t.approved);
@@ -387,7 +388,7 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                     )}
                     {task.status === "submitted" && (
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="note for them (optional)" className="min-w-0 flex-1 rounded-full border border-ink/10 bg-white px-4 py-2 text-sm" />
+                        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="note for them (optional)" aria-label="Note for them (optional)" className="min-w-0 flex-1 rounded-full border border-ink/10 bg-white px-4 py-2 text-sm" />
                         <button
                           onClick={() => {
                             adminDecision(task.id, true, note);
