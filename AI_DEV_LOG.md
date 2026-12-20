@@ -136,11 +136,24 @@ Added a **re-split with AI** button on each project: it asks the AI for a fresh 
 
 **Tested:** a scripted run on the API (reacting to unfinished work refused, flagging someone else's task refused, the lead sees the stuck reason, the member sees reactions and their flag), then in the browser in both portals and at phone size. Deployed.
 
+### 20 Dec: gap check against the Round 2 rubric (Claude Code, cloud session)
+All six steps happened in one Claude Code session, 16:50 to 17:00 IST on 20 Dec, and this table was written at the end of that session. Steps are in the order they happened.
+
+| Step | Tool | What we asked | What came back | What we checked or changed |
+|---|---|---|---|---|
+| 1 | Claude Code | "Read the organisers' deck, find MG4 and the rubric, and compare our app to it." | Gap list: product strong, but Research and Evidence had no cited sources, sample cases or user tests; Problem had no scale; nothing explained why we beat a chat group or task board; no proof odd input is safe. | We agreed to fix the evidence gaps first and not add more features. |
+| 2 | Claude Code + web search | "Find published research on uneven work in student teams." | Wolfe et al. 2016 (ASEE, 677 students surveyed: 85% had a team problem, "slacker teammate" most common); Karau & Williams 1993 and Latané et al. 1979 on social loafing. | Claude read the ASEE paper and quoted only numbers stated in it. It flagged that the study is about university engineering students, not school students, so the page says that. |
+| 3 | Claude Code | "Prove the matching engine helps, using made-up teams." | `scripts/sample-cases.ts`: runs 3 made-up cases through "split evenly", "most skilled gets it" and our engine. | **Result was mixed and we kept it honest.** With everyone free, our engine scored lower on fairness (75 vs 88) because stretch mode gives learners some tasks on purpose. When one student has only 1 h/week, both simple rules overloaded them (267% load) and ours didn't (87%). The page shows all three. |
+| 4 | Claude Code | "Build a page judges can read: problem, sources, comparison, results, user tests." | New `/evidence` page, linked from the home menu ("Why it works"), a one-line research strip above the footer, and the footer. | User-test table stays empty and says "testing in progress" until we run real tests. We will not invent results. Checked at 1280 px and 375 px: no sideways scrolling. |
+| 5 | Claude Code | "Throw awkward input at every AI route." | `scripts/bad-input-test.mjs`: empty body, null fields, 50,000-character brief, script tags, negative hours, emoji and Hindi text, broken JSON. 35/35 handled with a friendly message, no crash. | First run gave 4 false failures: our own rate limit (10 calls a minute) blocked the test. Fixed the test by giving each call its own address. Limit: this ran without an AI key, so it tests the no-AI path; repeat with the key set. |
+| 6 | Claude Code | "The site is for school and office teams. Guide first-time users, keep the colours." | "How do I use this?" button in every portal header opens a 6-step plain-language guide. Each demo card now says the first thing to try. | Checked every button name in the guide against the real labels (e.g. "new project", "needs you", "AI standup") and fixed two that didn't match. Screenshot checked at phone size. |
+
 ### Still to do (log these when done)
 - [x] Add `GROQ_API_KEY` and test all 4 AI features live (see above)
 - [x] Deploy publicly (no login): https://loadout-pearl.vercel.app
 - [x] Upstash Redis connected on Vercel, redeployed (18:05 IST); live test passed: search, signup, invite, accept, firm sync, login from a second device (test profile deleted afterwards)
 - [ ] Turn on reset emails: set GMAIL_USER + GMAIL_APP_PASSWORD on Vercel
-- [ ] Test with 3–5 people (classmates); note where they got confused and what we changed
+- [ ] Test with 3–5 people (classmates); note where they got confused and what we changed. Add each result to `lib/evidence.ts` (`userTests`) so it shows on /evidence
+- [ ] Rerun `node scripts/bad-input-test.mjs` with `GROQ_API_KEY` set
 - [ ] Record the 60–90 s pitch video
 - [ ] Write the PDF: problem, solution, link, this log

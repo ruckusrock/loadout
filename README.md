@@ -14,6 +14,12 @@ Student project teams split work unevenly and miss deadlines. Loadout breaks a p
 
 Onboarding asks **Student project team** (quick setup) or **Firm** (full firm profile → AI tunes phases, skills, vocabulary, workflow and overload rules).
 
+## Evidence and tests
+- **`/evidence` page:** who it's for, cited research, a comparison with chat groups and task boards, sample-case results and user tests (filled in only after real tests; edit `lib/evidence.ts`).
+- **`npx tsx scripts/sample-cases.ts`:** runs made-up teams through "split evenly", "most skilled gets it" and Loadout's engine.
+- **`node scripts/bad-input-test.mjs http://localhost:3000`:** sends awkward input to every AI route and fails on any crash.
+- **`docs/PITCH_SCRIPT.md`:** a timed 75-second pitch script.
+
 ## Run locally
 ```bash
 npm install

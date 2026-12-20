@@ -6,6 +6,7 @@ import { RotateCcw } from "lucide-react";
 import { useHydrated, useStore } from "@/lib/store";
 import { Avatar } from "./bits";
 import { MuteButton } from "./MuteButton";
+import { HelpGuide } from "./HelpGuide";
 
 export function useAIStatus() {
   const [on, setOn] = useState<boolean | null>(null);
@@ -59,6 +60,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="ml-auto flex items-center gap-2">
+            <HelpGuide />
             <MuteButton />
             <span
               title={ai ? "Live AI is connected" : "AI not connected: the offline planner is used"}

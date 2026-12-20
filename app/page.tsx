@@ -44,6 +44,7 @@ export default function Home() {
               ["How it works", "#how"],
               ["Features", "#features"],
               ["Firms & teams", "#demo"],
+              ["Why it works", "/evidence"],
               ["Employees", "/member"],
             ].map(([t, h]) => (
               <a key={t} href={h} className="rounded-full border border-cream/40 px-3.5 py-1.5 text-[12px] font-semibold backdrop-blur-sm transition hover:bg-cream hover:text-pink">
@@ -129,7 +130,7 @@ export default function Home() {
       {/* ───────── DEMO PICKER ───────── */}
       <section id="demo" className="grid-bg-ink relative px-5 py-24 sm:px-8">
         <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-bold text-pink">firms & team leads: no login, just poke around.</p>
+          <p className="text-sm font-bold text-pink">school teams and office teams: no login, just poke around.</p>
           <h2 className="display mt-3 text-[clamp(40px,7vw,96px)] text-ink">
             pick your <span className="text-pink">vibe</span>
           </h2>
@@ -173,7 +174,10 @@ export default function Home() {
                   </div>
                   <h3 className="display mt-10 text-6xl">{d.name}</h3>
                   <p className="mt-4 max-w-sm text-cream/85">{d.text}</p>
-                  <div className="mt-8 flex flex-wrap gap-3">
+                  <p className="mt-5 max-w-sm rounded-2xl bg-cream/15 px-4 py-2 text-[13px] font-semibold">
+                    👉 first thing to try: {d.mode === "student" ? "find who is overloaded (red bar), then open the swap request." : "open a project and read why the AI picked each person."}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
                     <button onClick={() => enter(d.mode)} className="rounded-full bg-mint px-5 py-2.5 text-sm font-black text-ink transition hover:scale-105">
                       {d.lead} →
                     </button>
@@ -273,8 +277,17 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="bg-cream px-5 py-12 text-center sm:px-8">
+        <p className="mx-auto max-w-2xl text-lg font-bold text-ink">
+          In one study of 677 engineering students, 85% had hit a team problem in the past year, most often a “slacker teammate”.
+        </p>
+        <Link href="/evidence" className="mt-3 inline-block text-sm font-bold text-pink underline decoration-2 underline-offset-4">
+          see the research, sources and test results →
+        </Link>
+      </section>
+
       <footer className="bg-ink px-5 py-10 text-center text-xs text-cream/60 sm:px-8">
-        loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · every person, team and firm in the demo is made up
+        loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · every person, team and firm in the demo is made up · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
       </footer>
     </main>
   );
