@@ -41,7 +41,7 @@ export function MyTasks({ ws, toast }: { ws: Workspace; toast: (s: string) => vo
           <motion.div className="h-full rounded-full bg-gradient-to-r from-pink to-mint-deep" animate={{ width: `${(done.length / mine.length) * 100}%` }} />
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {open.map((t) => (
           <MyTask
             key={t.id}

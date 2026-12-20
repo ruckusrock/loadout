@@ -6,7 +6,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, ChevronDown, Layers, RefreshCw, Sparkles, Undo2, Wand2 } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { loadIfAssigned, progress, projectRisk, uid } from "@/lib/engine";
+import { loadIfAssigned, loadPercent, progress, projectRisk, uid } from "@/lib/engine";
 import { callAI } from "@/lib/ai/client";
 import { offlineBreakdown, offlineIntegrate } from "@/lib/ai/offline";
 import type { BreakdownOut, IntegrateOut } from "@/lib/ai/schemas";
@@ -128,8 +128,8 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
         <ArrowLeft size={16} /> all projects
       </button>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
-        <div className="card p-6">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_300px]">
+        <div className="card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <SourceTag source={project.breakdownSource} />
             <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${risk.label === "at risk" ? "bg-pink text-cream" : risk.label === "tight" ? "bg-amber-100 text-amber-700" : "bg-mint text-ink"}`}>
@@ -139,7 +139,7 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
               {risk.remaining}h left · team has ~{risk.teamCap}h before day {project.deadlineDays}
             </span>
           </div>
-          <h2 className="display-soft mt-3 text-4xl">{project.title}</h2>
+          <h2 className="display-soft mt-3 text-3xl break-words sm:text-4xl">{project.title}</h2>
           <p className="mt-2 max-w-2xl text-sm text-ink/65">{project.brief}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <button
@@ -202,7 +202,7 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
             {label}
           </button>
         ))}
-        <select value={who} onChange={(e) => setWho(e.target.value)} className="ml-2 rounded-full border border-ink/10 bg-white px-3 py-1">
+        <select value={who} onChange={(e) => setWho(e.target.value)} aria-label="Show tasks for" className="rounded-full border border-ink/10 bg-white px-3 py-1 sm:ml-2">
           <option value="all">everyone</option>
           {ws.members.map((m) => (
             <option key={m.id} value={m.id}>
@@ -251,7 +251,7 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
   return (
     <motion.div layout className={`card overflow-hidden ${task.status === "submitted" ? "ring-2 ring-pink" : ""}`}>
       <Confetti burst={burst} count={50} />
-      <button onClick={() => setOpen((o) => !o)} className="flex w-full flex-wrap items-center gap-3 p-4 text-left">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 p-4 text-left">
         <Avatar emoji={owner?.emoji ?? "❔"} size={38} ring="#fff" />
         <div className="min-w-0 flex-1">
           <div className="font-black leading-tight">{task.title}</div>
@@ -264,21 +264,24 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
             ))}
           </div>
         </div>
-        {(() => {
-          if (task.status === "approved") return null;
-          const due = dueLabel(daysLeft(ws.projects.find((p) => p.id === task.projectId)?.createdAt, task.dueInDays));
-          return due && <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${due[1]}`}>{due[0]}</span>;
-        })()}
-        {!task.approved && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase text-amber-700">draft pick</span>}
-        {task.suggestions.find((s) => s.memberId === task.assigneeId)?.stretch && <span className="text-sm">🌱</span>}
-        <span className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${cls}`}>{label}</span>
-        <ChevronDown size={16} className={`transition ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={16} className={`order-none shrink-0 transition sm:order-last ${open ? "rotate-180" : ""}`} />
+        {/* badges: their own line under the title on phones, so the title keeps the full width */}
+        <div className="flex w-full flex-wrap items-center gap-1.5 pl-[50px] sm:w-auto sm:pl-0">
+          {(() => {
+            if (task.status === "approved") return null;
+            const due = dueLabel(daysLeft(ws.projects.find((p) => p.id === task.projectId)?.createdAt, task.dueInDays));
+            return due && <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${due[1]}`}>{due[0]}</span>;
+          })()}
+          {!task.approved && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase text-amber-700">draft pick</span>}
+          {task.suggestions.find((s) => s.memberId === task.assigneeId)?.stretch && <span className="text-sm">🌱</span>}
+          <span className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${cls}`}>{label}</span>
+        </div>
       </button>
 
       <AnimatePresence initial={false}>
         {open && (
           <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
-            <div className="grid gap-5 border-t border-ink/8 p-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 border-t border-ink/8 p-4 md:grid-cols-2">
               <div>
                 <p className="text-sm text-ink/70">{task.description}</p>
                 <div className="mt-3 text-[11px] font-bold uppercase tracking-widest text-ink/40">done means</div>
@@ -300,6 +303,10 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                     const m = ws.members.find((x) => x.id === s.memberId);
                     if (!m) return null;
                     const active = task.assigneeId === m.id;
+                    // live numbers: the saved split-time figure goes stale once tasks move
+                    const nowPct = loadPercent(ws, m.id);
+                    const ifPct = loadIfAssigned(ws, m.id, task);
+                    const reasons = s.reasons.filter((r) => !/load$/.test(r));
                     return (
                       <button
                         key={s.memberId}
@@ -318,12 +325,25 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                           <span className="ml-auto text-xs font-bold text-ink/50">{s.score}/100</span>
                         </div>
                         <div className="mt-1.5 flex flex-wrap gap-x-2 text-[11px] text-ink/60">
-                          {s.reasons.map((r) => (
+                          {reasons.map((r) => (
                             <span key={r}>· {r}</span>
                           ))}
+                          <span>
+                            · {active ? `at ${nowPct}% load with this task` : ifPct > limit ? `⚠ now ${nowPct}% → ${ifPct}% if they take it` : `now ${nowPct}% → ${ifPct}% if they take it`}
+                          </span>
                         </div>
                         <div className="mt-2">
-                          <LoadBar pct={active ? loadIfAssigned(ws, m.id, task) : s.loadAfter} threshold={limit} slim />
+                          {/* solid = their real load right now; faded tail = what taking this task would add */}
+                          <div className="relative">
+                            {!active && ifPct > nowPct && (
+                              <div className="opacity-40">
+                                <LoadBar pct={ifPct} threshold={limit} slim />
+                              </div>
+                            )}
+                            <div className={!active && ifPct > nowPct ? "absolute inset-0" : ""}>
+                              <LoadBar pct={nowPct} threshold={limit} slim />
+                            </div>
+                          </div>
                         </div>
                       </button>
                     );
@@ -371,7 +391,7 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                     </div>
                     <p className="mt-2 whitespace-pre-wrap text-sm">{sub.content}</p>
                     {sub.link && (
-                      <a href={sub.link} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-bold text-pink underline">
+                      <a href={sub.link} target="_blank" rel="noreferrer" className="mt-1 inline-block max-w-full text-sm font-bold break-all text-pink underline">
                         {sub.link}
                       </a>
                     )}
@@ -380,16 +400,18 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                         <p className="text-sm italic text-ink/70">“{sub.review.summary}”</p>
                         {sub.review.checklist.map((c) => (
                           <div key={c.item} className="flex gap-2 text-sm">
-                            <span>{c.met ? "✅" : "⭕"}</span>
-                            <span className={c.met ? "" : "font-bold"}>{c.item}</span>
-                            {c.note && <span className="text-ink/45">· {c.note}</span>}
+                            <span className="shrink-0">{c.met ? "✅" : "⭕"}</span>
+                            <span className="min-w-0">
+                              <span className={c.met ? "" : "font-bold"}>{c.item}</span>
+                              {c.note && <span className="block text-ink/45 sm:inline"> · {c.note}</span>}
+                            </span>
                           </div>
                         ))}
                       </div>
                     )}
                     {task.status === "submitted" && (
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="note for them (optional)" aria-label="Note for them (optional)" className="min-w-0 flex-1 rounded-full border border-ink/10 bg-white px-4 py-2 text-sm" />
+                        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="note for them (optional)" aria-label="Note for them (optional)" className="min-w-0 flex-1 basis-full rounded-full border border-ink/10 bg-white px-4 py-2 text-sm sm:basis-auto" />
                         <button
                           onClick={() => {
                             adminDecision(task.id, true, note);
@@ -458,13 +480,13 @@ function Report({ ws, project, checks }: { ws: Workspace; project: Project; chec
             </button>
           </div>
         </div>
-        <div className="mt-5 grid gap-6 md:grid-cols-[160px_1fr]">
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-[160px_1fr]">
           <div className="grid place-items-center rounded-3xl bg-cream p-3 text-ink">
             <Dial value={r.readiness} label="ready" />
           </div>
           <div>
             <p className="text-cream/85">{r.summary}</p>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {r.modules.map((m) => (
                 <div key={m.phase} className="rounded-2xl bg-cream/8 p-3">
                   <div className="text-sm font-black">
@@ -476,7 +498,7 @@ function Report({ ws, project, checks }: { ws: Workspace; project: Project; chec
             </div>
           </div>
         </div>
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-widest text-pink-soft">clashes</div>
             {r.conflicts.length ? (
