@@ -46,7 +46,7 @@ export function Starter({ ws, invites, go }: { ws: Workspace; invites: Invite[];
           <motion.div className="h-full rounded-full bg-gradient-to-r from-pink to-mint" animate={{ width: `${(n / steps.length) * 100}%` }} />
         </div>
       </div>
-      <div className="mt-4 grid gap-2 sm:grid-cols-5">
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-5">
         {steps.map((s, i) => {
           const next = !s.done && steps.slice(0, i).every((x) => x.done);
           return (
