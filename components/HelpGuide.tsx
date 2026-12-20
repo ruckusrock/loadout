@@ -4,7 +4,7 @@ import { useState } from "react";
 import { HelpCircle, X } from "lucide-react";
 
 const steps = [
-  ["1", "Look at the team", "The team tab shows everyone's skills and free hours. A red bar means someone has more work than time."],
+  ["1", "Look at the team", "The “overload radar” on the main page shows how full everyone is. A red bar means someone has more work than time. The team tab lists skills and free hours."],
   ["2", "Add a project", "Press “new project” and write a few lines about what you need built. The AI splits it into tasks."],
   ["3", "Check who it picked", "Each task shows who it picked and why (skill and free time). Not happy? Swap the person in one tap."],
   ["4", "Approve", "Press approve on each pick. Teammates then see their tasks in the member portal."],
