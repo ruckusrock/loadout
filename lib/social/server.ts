@@ -2,7 +2,7 @@ import "server-only";
 import { createHash, randomBytes, randomInt, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { db, dbMode } from "./db";
 import { mailReady, sendResetCode } from "./mail";
-import type { Invite, MyTeam, PublicProfile, RemoteSubmission, TeamSnapshot } from "./types";
+import type { Invite, MyTeam, PeerSwap, PublicProfile, RemoteSubmission, TeamSnapshot } from "./types";
 import { memberIdFor } from "./types";
 
 // Public @username directory. Employees sign up with a username + password (stored as a salted
@@ -347,11 +347,21 @@ export async function removeFromTeam(key: string, teamId: string, username: stri
 }
 
 /** Admin's browser: publish the team snapshot, collect invite answers and remote submissions. */
-export async function syncTeam(key: string, teamId: string, snapshot?: TeamSnapshot) {
+export async function syncTeam(key: string, teamId: string, snapshot?: TeamSnapshot, appliedSwaps: string[] = []) {
   await ownedTeam(key, teamId);
   const kv = db();
-  if (snapshot) await kv.hset(teamKey(teamId), "snapshot", snapshot);
-  const all = await kv.hgetall<unknown>(teamKey(teamId));
+  let all = await kv.hgetall<unknown>(teamKey(teamId));
+  const swaps = swapsIn(all);
+  // the lead's workspace has taken these swaps in: stop re-applying them
+  const nowApplied = swaps.filter((w) => w.status === "accepted" && !w.applied && appliedSwaps.includes(w.id));
+  await Promise.all(nowApplied.map((w) => kv.hset(teamKey(teamId), `swap:${w.id}`, { ...w, applied: true })));
+  nowApplied.forEach((w) => (w.applied = true));
+  if (snapshot) {
+    // a snapshot sent before the lead saw an accepted swap would undo it, so lay pending changes on top
+    const fixed = swaps.filter((w) => w.status === "accepted" && !w.applied).reduce(applySwap, snapshot);
+    await kv.hset(teamKey(teamId), "snapshot", fixed);
+    all = { ...all, snapshot: fixed };
+  }
   const invites = Object.entries(all).filter(([f]) => f.startsWith("inv:")).map(([, v]) => v as Invite);
   const submissions = Object.entries(all).filter(([f]) => f.startsWith("sub:")).map(([, v]) => v as RemoteSubmission);
   const stuck = Object.entries(all).filter(([f]) => f.startsWith("stuck:")).map(([, v]) => v as MyTeam["stuck"][string]);
@@ -361,6 +371,7 @@ export async function syncTeam(key: string, teamId: string, snapshot?: TeamSnaps
     invites: invites.sort((a, b) => b.createdAt - a.createdAt),
     submissions,
     stuck,
+    swaps: swaps.sort((a, b) => b.createdAt - a.createdAt),
     profiles: profiles.filter((p): p is StoredProfile => Boolean(p)).map(strip),
   };
 }
@@ -384,7 +395,10 @@ export async function me(key: string, username: string) {
           if (f.startsWith("react:")) reactions[f.slice(6)] = v as Record<string, string>;
           if (f.startsWith("stuck:") && (v as { username: string }).username === username) stuck[f.slice(6)] = v as MyTeam["stuck"][string];
         }
-        return { invite, snapshot: (all.snapshot as TeamSnapshot) ?? null, submissions, reactions, stuck };
+        const swaps = swapsIn(all)
+          .filter((w) => w.fromUsername === username || w.toUsername === username)
+          .sort((a, b) => b.createdAt - a.createdAt);
+        return { invite, snapshot: (all.snapshot as TeamSnapshot) ?? null, submissions, reactions, stuck, swaps };
       }),
   );
   return { profile: strip(profile), account: accountOf(profile), invites, teams };
@@ -432,4 +446,114 @@ export async function setStuck(key: string, username: string, teamId: string, ta
   if (reason) await kv.hset(teamKey(teamId), `stuck:${taskId}`, { taskId, username, reason, at: Date.now() });
   else await kv.hdel(teamKey(teamId), `stuck:${taskId}`);
   return {};
+}
+
+/* ───── swaps between teammates: they sort it out, the lead is only told ───── */
+
+const swapsIn = (all: Record<string, unknown>) =>
+  Object.entries(all).filter(([f]) => f.startsWith("swap:")).map(([, v]) => v as PeerSwap);
+
+/** Moves the task(s) of an accepted swap in a snapshot (pure). */
+function applySwap(snap: TeamSnapshot, w: PeerSwap): TeamSnapshot {
+  const from = memberIdFor(w.fromUsername);
+  const to = memberIdFor(w.toUsername);
+  return {
+    ...snap,
+    tasks: snap.tasks.map((t) =>
+      t.id === w.taskId && t.assigneeId === from ? { ...t, assigneeId: to } : w.backTaskId && t.id === w.backTaskId && t.assigneeId === to ? { ...t, assigneeId: from } : t,
+    ),
+  };
+}
+
+/** Swappable = still yours and not handed in or finished. */
+function swappable(all: Record<string, unknown>, snap: TeamSnapshot, taskId: string, username: string) {
+  const t = snap.tasks.find((x) => x.id === taskId);
+  if (!t || t.assigneeId !== memberIdFor(username)) return null;
+  if (t.status !== "todo" && t.status !== "doing") return null;
+  if (all[`sub:${taskId}`]) return null; // handed in, waiting for the lead
+  return t;
+}
+
+async function teamFor(username: string, teamId: string) {
+  const kv = db();
+  const inbox = Object.values(await kv.hgetall<Invite>(inboxKey(username)));
+  if (!inbox.some((i) => i.teamId === teamId && i.status === "accepted")) throw new SocialError("you're not on that team", 403);
+  const all = await kv.hgetall<unknown>(teamKey(teamId));
+  const snap = all.snapshot as TeamSnapshot | undefined;
+  if (!snap) throw new SocialError("your lead hasn't shared any tasks yet", 400);
+  return { kv, all, snap };
+}
+
+export async function requestSwap(
+  key: string,
+  username: string,
+  input: { teamId: string; toUsername: string; taskId: string; backTaskId?: string; reason: string; overload?: string },
+) {
+  const me = await ownedProfile(key, username);
+  const { kv, all, snap } = await teamFor(username, input.teamId);
+  if (input.toUsername === username) throw new SocialError("pick a teammate, not yourself");
+  const toMember = snap.members.find((m) => m.username === input.toUsername);
+  const to = await kv.hget<StoredProfile>(PROFILES, input.toUsername);
+  if (!toMember || !to) throw new SocialError(`@${input.toUsername} isn't on this team`, 404);
+  const task = swappable(all, snap, input.taskId, username);
+  if (!task) throw new SocialError("only tasks you haven't handed in yet can be swapped");
+  const back = input.backTaskId ? swappable(all, snap, input.backTaskId, input.toUsername) : null;
+  if (input.backTaskId && !back) throw new SocialError(`that task isn't @${input.toUsername}'s to trade any more`);
+  const busy = swapsIn(all).find((w) => w.status === "pending" && [w.taskId, w.backTaskId].some((id) => id && (id === task.id || id === back?.id)));
+  if (busy) throw new SocialError("there's already a swap request waiting for that task");
+  const swap: PeerSwap = {
+    id: randomUUID().slice(0, 12),
+    teamId: input.teamId,
+    teamName: (all.snapshot as TeamSnapshot).name,
+    fromUsername: username,
+    fromName: me.displayName,
+    fromEmoji: me.emoji,
+    toUsername: input.toUsername,
+    toName: to.displayName,
+    toEmoji: to.emoji,
+    taskId: task.id,
+    taskTitle: task.title,
+    ...(back ? { backTaskId: back.id, backTitle: back.title } : {}),
+    reason: input.reason,
+    ...(input.overload ? { overload: input.overload } : {}),
+    status: "pending",
+    createdAt: Date.now(),
+  };
+  await kv.hset(teamKey(input.teamId), `swap:${swap.id}`, swap);
+  // sample profiles have nobody behind them, so they say yes straight away (like invites)
+  if (to.demo) return { swap: await settleSwap(input.teamId, swap, true) };
+  return { swap };
+}
+
+async function settleSwap(teamId: string, swap: PeerSwap, accept: boolean) {
+  const kv = db();
+  const all = await kv.hgetall<unknown>(teamKey(teamId));
+  const snap = all.snapshot as TeamSnapshot;
+  if (accept) {
+    // re-check: the lead may have moved things since the request went out
+    if (!swappable(all, snap, swap.taskId, swap.fromUsername) || (swap.backTaskId && !swappable(all, snap, swap.backTaskId, swap.toUsername)))
+      throw new SocialError("those tasks changed since the request was sent, so this swap can't go through");
+  }
+  const done: PeerSwap = { ...swap, status: accept ? "accepted" : "declined", respondedAt: Date.now() };
+  await Promise.all([
+    kv.hset(teamKey(teamId), `swap:${swap.id}`, done),
+    accept ? kv.hset(teamKey(teamId), "snapshot", applySwap(snap, done)) : null,
+  ]);
+  return done;
+}
+
+export async function answerSwap(key: string, username: string, teamId: string, swapId: string, action: "accept" | "decline" | "cancel") {
+  await ownedProfile(key, username);
+  const { kv } = await teamFor(username, teamId);
+  const swap = await kv.hget<PeerSwap>(teamKey(teamId), `swap:${swapId}`);
+  if (!swap) throw new SocialError("swap request not found", 404);
+  if (swap.status !== "pending") throw new SocialError("that swap was already answered");
+  if (action === "cancel") {
+    if (swap.fromUsername !== username) throw new SocialError("only the person who asked can cancel it", 403);
+    const cancelled: PeerSwap = { ...swap, status: "cancelled", respondedAt: Date.now() };
+    await kv.hset(teamKey(teamId), `swap:${swapId}`, cancelled);
+    return { swap: cancelled };
+  }
+  if (swap.toUsername !== username) throw new SocialError("this swap request isn't for you", 403);
+  return { swap: await settleSwap(teamId, swap, action === "accept") };
 }

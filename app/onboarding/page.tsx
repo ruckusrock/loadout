@@ -13,7 +13,8 @@ import { uid } from "@/lib/engine";
 import { callAI, UserError } from "@/lib/ai/client";
 import { offlineSetup } from "@/lib/ai/offline";
 import type { SetupOut } from "@/lib/ai/schemas";
-import type { FirmProfile, Mode, StudentProfile, Workspace, WorkspaceConfig } from "@/lib/types";
+import type { FirmProfile, Mode, Skill, StudentProfile, Workspace, WorkspaceConfig } from "@/lib/types";
+import { SkillPicker } from "@/components/SkillPicker";
 
 const blankFirm: FirmProfile = {
   firmName: "",
@@ -81,6 +82,7 @@ export default function Onboarding() {
   const [firm, setFirm] = useState<FirmProfile>(blankFirm);
   const [student, setStudent] = useState<StudentProfile>({ teamName: "", institution: "", projectType: "School project" });
   const [me, setMe] = useState({ name: "", emoji: "🧢", role: "", hours: 6 });
+  const [mySkills, setMySkills] = useState<Skill[]>([]);
   const [config, setConfig] = useState<(WorkspaceConfig & { source: "ai" | "offline"; checks: string[] }) | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -148,7 +150,7 @@ export default function Onboarding() {
           role: me.role.trim() || (mode === "firm" ? cfg.vocabulary.admin : "Team lead"),
           isAdmin: true,
           hoursPerWeek: Math.max(1, me.hours),
-          skills: [],
+          skills: mySkills,
           busyNote: "",
           learning: [],
         },
@@ -295,6 +297,8 @@ export default function Onboarding() {
                         hours you can do yourself / week
                         <input type="number" value={me.hours} onChange={(e) => setMe({ ...me, hours: Number(e.target.value) || 1 })} className="w-20 rounded-xl bg-cream px-3 py-2 text-ink" />
                       </label>
+                      <SkillPicker value={mySkills} onChange={setMySkills} light />
+                      <p className="text-xs text-cream/75">optional. your skills help the AI decide which tasks to give you. you can change them later in the Team tab.</p>
                     </div>
                   </>
                 )}

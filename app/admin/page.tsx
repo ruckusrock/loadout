@@ -2,10 +2,11 @@
 
 import { ask } from "@/components/Dialog";
 import { Field } from "@/components/Field";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Plus, Sparkles, X } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import { setPendingSwapCount } from "@/components/Inbox";
 import ProjectView from "@/components/admin/ProjectView";
 import { FindPeople, removeFromTeam, useTeamSync } from "@/components/admin/People";
 import { MyTasks } from "@/components/admin/MyTasks";
@@ -20,7 +21,8 @@ import { callAI, UserError } from "@/lib/ai/client";
 import { offlineBreakdown } from "@/lib/ai/offline";
 import type { BreakdownOut } from "@/lib/ai/schemas";
 import type { Invite } from "@/lib/social/types";
-import type { Task, Workspace } from "@/lib/types";
+import type { Member, Skill, SwapRequest, Task, Workspace } from "@/lib/types";
+import { SkillPicker, Stars } from "@/components/SkillPicker";
 
 type Tab = "projects" | "mine" | "team" | "swaps" | "ledger" | "setup";
 
@@ -63,11 +65,25 @@ function Admin() {
   const [projectId, setProjectId] = useState<string | null>(null);
   const [composer, setComposer] = useState(false);
   const { toast, node } = useToast();
-  const { invites, sync, stuck } = useTeamSync(ws, toast);
+  const { invites, sync, stuck, pendingSwaps } = useTeamSync(ws, toast);
   const admin = ws.members.find((m) => m.isAdmin);
   const limit = ws.config.overloadThreshold || 100;
   const fair = fairnessScore(ws);
-  const openSwaps = ws.swaps.filter((s) => s.status === "open");
+  // swaps: teammates settle them, the lead only sees what happened
+  const [weekAgo] = useState(() => Date.now() - 7 * 864e5);
+  const pendingCount = pendingSwaps.length + ws.swaps.filter((s) => s.status === "pending" || (!s.peer && s.status === "open")).length;
+  const recentSwaps = ws.swaps.filter((s) => s.status === "done" && (s.respondedAt ?? s.createdAt) > weekAgo).length;
+  useEffect(() => setPendingSwapCount(pendingCount), [pendingCount]);
+  // the header's phone menu asks for a tab
+  useEffect(() => {
+    const go = (e: Event) => {
+      setTab((e as CustomEvent<Tab>).detail);
+      setProjectId(null);
+      setTimeout(() => document.getElementById("tabs")?.scrollIntoView({ behavior: "smooth" }), 50);
+    };
+    window.addEventListener("loadout:tab", go);
+    return () => window.removeEventListener("loadout:tab", go);
+  }, []);
   const project = ws.projects.find((p) => p.id === projectId);
   const v = ws.config.vocabulary;
   const teammates = ws.members.filter((m) => !m.isAdmin).length;
@@ -145,12 +161,14 @@ function Admin() {
         <motion.button
           whileHover={{ rotate: 1.5 }}
           onClick={() => setTab("swaps")}
-          className={`card p-5 text-left ${openSwaps.length ? "bg-mint!" : ""}`}
+          className={`card p-5 text-left ${pendingCount ? "bg-mint!" : ""}`}
           style={{ rotate: "1.2deg" }}
         >
-          <div className="display text-6xl">{openSwaps.length}</div>
-          <div className="mt-2 font-black">swap request{openSwaps.length === 1 ? "" : "s"}</div>
-          <div className="text-xs text-ink/60">{openSwaps.length ? "someone's drowning, take a look →" : "nobody's asking. peace."}</div>
+          <div className="display text-6xl">{recentSwaps}</div>
+          <div className="mt-2 font-black">swap{recentSwaps === 1 ? "" : "s"} this week</div>
+          <div className="text-xs text-ink/60">
+            {pendingCount ? `${pendingCount} being sorted out between teammates →` : "teammates swap between themselves. you just get told."}
+          </div>
         </motion.button>
       </div>
 
@@ -182,7 +200,7 @@ function Admin() {
             }}
           >
             {t === "projects" ? `${v.project.toLowerCase()}s` : t === "mine" ? `my tasks${myOpen ? ` · ${myOpen}` : ""}` : t === "setup" ? "workspace setup" : t === "ledger" ? "contribution ledger" : t}
-            {t === "swaps" && openSwaps.length ? ` · ${openSwaps.length}` : ""}
+            {t === "swaps" && pendingCount ? ` · ${pendingCount}` : ""}
           </Pill>
         ))}
       </div>
@@ -196,7 +214,7 @@ function Admin() {
           ))}
         {tab === "mine" && <MyTasks ws={ws} toast={toast} />}
         {tab === "team" && <Team ws={ws} toast={toast} invites={invites} onInvited={sync} />}
-        {tab === "swaps" && <Swaps ws={ws} toast={toast} />}
+        {tab === "swaps" && <Swaps ws={ws} toast={toast} pending={pendingSwaps} />}
         {tab === "ledger" && <Ledger ws={ws} />}
         {tab === "setup" && <Setup ws={ws} />}
       </div>
@@ -409,7 +427,37 @@ function Composer({ ws, close, done, toast }: { ws: Workspace; close: () => void
   );
 }
 
+function EditMe({ m, onDone }: { m: Member; onDone: (msg?: string) => void }) {
+  const upsert = useStore((s) => s.upsertMember);
+  const [skills, setSkills] = useState<Skill[]>(m.skills);
+  const [hours, setHours] = useState(m.hoursPerWeek);
+  return (
+    <div className="mt-3 space-y-3 rounded-2xl border-2 border-mint p-3">
+      <SkillPicker value={skills} onChange={setSkills} />
+      <label className="flex items-center gap-3 text-sm">
+        hours you can do yourself / week
+        <input type="number" min={1} max={60} value={hours} onChange={(e) => setHours(Number(e.target.value) || 1)} className="w-20 rounded-xl border border-ink/10 px-2 py-1.5" />
+      </label>
+      <div className="flex gap-2">
+        <button
+          onClick={() => {
+            upsert({ ...m, skills, hoursPerWeek: Math.min(60, Math.max(1, hours)) });
+            onDone("saved. new tasks will use your skills and hours.");
+          }}
+          className="rounded-full bg-pink px-4 py-1.5 text-xs font-black text-cream"
+        >
+          save
+        </button>
+        <button onClick={() => onDone()} className="rounded-full bg-ink/6 px-4 py-1.5 text-xs font-bold">
+          cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Team({ ws, toast, invites, onInvited }: { ws: Workspace; toast: (s: string) => void; invites: Invite[]; onInvited: () => void }) {
+  const [editing, setEditing] = useState<string | null>(null);
   const remove = async (id: string) => {
     const m = ws.members.find((x) => x.id === id);
     if (!(await ask({ title: `Remove ${m?.name ?? "them"} from ${ws.name}?`, body: "Their open tasks go back to the pool so you can give them to someone else.", confirm: "Remove", danger: true }))) return;
@@ -449,11 +497,22 @@ function Team({ ws, toast, invites, onInvited }: { ws: Workspace; toast: (s: str
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {m.skills.map((s) => (
-                  <span key={s.name} className="rounded-full bg-ink/6 px-2 py-0.5 text-[11px] font-bold">
-                    {s.name} <span className="text-pink">{"●".repeat(s.level)}</span>
+                  <span key={s.name} className="inline-flex items-center gap-1 rounded-full bg-ink/6 px-2 py-0.5 text-[11px] font-bold">
+                    {s.name} <Stars level={s.level} size={10} />
                   </span>
                 ))}
+                {m.isAdmin && m.skills.length === 0 && editing !== m.id && (
+                  <span className="text-xs text-ink/55">no skills yet. add yours so the AI can give you the right tasks.</span>
+                )}
               </div>
+              {m.isAdmin &&
+                (editing === m.id ? (
+                  <EditMe m={m} onDone={(msg) => { setEditing(null); if (msg) toast(msg); }} />
+                ) : (
+                  <button onClick={() => setEditing(m.id)} className="mt-3 rounded-full bg-mint px-3 py-1.5 text-xs font-black text-ink">
+                    ✏️ edit my skills &amp; hours
+                  </button>
+                ))}
               {m.learning.length > 0 && <div className="mt-2 text-xs text-ink/55">🌱 learning: {m.learning.join(", ")}</div>}
               {m.busyNote && <div className="mt-1 text-xs text-ink/55">📅 {m.busyNote}</div>}
               <div className="mt-3 flex items-center gap-2">
@@ -469,64 +528,100 @@ function Team({ ws, toast, invites, onInvited }: { ws: Workspace; toast: (s: str
   );
 }
 
-function Swaps({ ws, toast }: { ws: Workspace; toast: (s: string) => void }) {
+function Swaps({ ws, toast, pending }: { ws: Workspace; toast: (s: string) => void; pending: SwapRequest[] }) {
   const resolve = useStore((s) => s.resolveSwap);
   const limit = ws.config.overloadThreshold || 100;
-  const list = [...ws.swaps].sort((a, b) => Number(a.status !== "open") - Number(b.status !== "open") || b.createdAt - a.createdAt);
-  if (!list.length) return <div className="card p-10 text-center text-ink/55">no swap requests. everyone&apos;s chilling 🧊</div>;
+  const name = (id?: string) => ws.members.find((m) => m.id === id)?.name ?? "someone";
+  const emoji = (id?: string) => ws.members.find((m) => m.id === id)?.emoji ?? "❔";
+  const title = (id?: string) => ws.tasks.find((x) => x.id === id)?.title ?? "a task";
+  const legacy = ws.swaps.filter((s) => !s.peer && s.status === "open");
+  const feed = [...pending, ...ws.swaps.filter((s) => s.peer || s.status !== "open")].sort(
+    (a, b) => Number(b.status === "pending") - Number(a.status === "pending") || (b.respondedAt ?? b.createdAt) - (a.respondedAt ?? a.createdAt),
+  );
   return (
     <div className="space-y-4">
-      {list.map((sw) => {
-        const t = ws.tasks.find((x) => x.id === sw.taskId);
-        const from = ws.members.find((m) => m.id === sw.fromId);
-        const opts = sw.status === "open" ? swapOptions(ws, sw.taskId, sw.fromId) : [];
+      <div className="rounded-[24px] bg-mint/35 p-4 text-sm">
+        <b>Teammates swap tasks between themselves.</b> Someone asks, the other person accepts or says no, and the tasks move on their own.
+        You don&apos;t need to do anything here: this list just keeps you in the loop.
+      </div>
+      {legacy.map((sw) => {
+        const opts = swapOptions(ws, sw.taskId, sw.fromId);
         return (
-          <div key={sw.id} className={`card p-5 ${sw.status !== "open" ? "opacity-60" : ""}`}>
+          <div key={sw.id} className="card p-5">
             <div className="flex flex-wrap items-center gap-3">
-              <Avatar emoji={from?.emoji ?? "❔"} size={40} ring="transparent" />
+              <Avatar emoji={emoji(sw.fromId)} size={40} ring="transparent" />
               <div className="flex-1">
                 <div className="font-black">
-                  {from?.name} wants to hand off “{t?.title}”
+                  {name(sw.fromId)} wants to hand off “{title(sw.taskId)}”
                 </div>
-                <div className="text-sm text-ink/60">“{sw.reason}”</div>
+                <div className="text-sm text-ink/60">“{sw.reason}” · an older request that still needs you to pick someone</div>
               </div>
-              <span className="rounded-full bg-ink/6 px-2 py-0.5 text-[10px] font-black uppercase">{sw.status}</span>
             </div>
-            {sw.status === "open" && (
-              <div className="mt-4 grid gap-2 sm:grid-cols-3">
-                {opts.map((o, i) => {
-                  const m = ws.members.find((x) => x.id === o.memberId)!;
-                  return (
-                    <button
-                      key={o.memberId}
-                      onClick={() => {
-                        resolve(sw.id, m.id);
-                        toast(`swapped to ${m.name} ✓`);
-                      }}
-                      className={`rounded-2xl border p-3 text-left transition hover:border-pink ${i === 0 ? "border-mint-deep bg-mint/25" : "border-ink/10"}`}
-                    >
-                      <div className="flex items-center gap-2 text-sm font-black">
-                        <Avatar emoji={m.emoji} size={22} ring="transparent" /> {m.name}
-                        {i === 0 && <span className="ml-auto text-[9px] uppercase text-mint-deep">fairest</span>}
-                      </div>
-                      <div className="mt-1 text-[11px] text-ink/55">{o.reasons.slice(0, 3).join(" · ")}</div>
-                      <div className="mt-2">
-                        <LoadBar pct={o.loadAfter} threshold={limit} slim />
-                      </div>
-                    </button>
-                  );
-                })}
-                <button
-                  onClick={() => {
-                    resolve(sw.id, null);
-                    toast("declined");
-                  }}
-                  className="rounded-2xl border border-dashed border-ink/20 p-3 text-sm font-bold text-ink/50 sm:col-span-3"
-                >
-                  decline
-                </button>
+            <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              {opts.map((o, i) => {
+                const m = ws.members.find((x) => x.id === o.memberId)!;
+                return (
+                  <button
+                    key={o.memberId}
+                    onClick={() => {
+                      resolve(sw.id, m.id);
+                      toast(`moved to ${m.name} ✓`);
+                    }}
+                    className={`rounded-2xl border p-3 text-left transition hover:border-pink ${i === 0 ? "border-mint-deep bg-mint/25" : "border-ink/10"}`}
+                  >
+                    <div className="flex items-center gap-2 text-sm font-black">
+                      <Avatar emoji={m.emoji} size={22} ring="transparent" /> {m.name}
+                      {i === 0 && <span className="ml-auto text-[9px] uppercase text-mint-deep">fairest</span>}
+                    </div>
+                    <div className="mt-1 text-[11px] text-ink/55">{o.reasons.slice(0, 3).join(" · ")}</div>
+                    <div className="mt-2">
+                      <LoadBar pct={o.loadAfter} threshold={limit} slim />
+                    </div>
+                  </button>
+                );
+              })}
+              <button
+                onClick={() => {
+                  resolve(sw.id, null);
+                  toast("declined");
+                }}
+                className="rounded-2xl border border-dashed border-ink/20 p-3 text-sm font-bold text-ink/50 sm:col-span-3"
+              >
+                decline
+              </button>
+            </div>
+          </div>
+        );
+      })}
+      {!feed.length && !legacy.length && <div className="card p-10 text-center text-ink/55">no swaps yet. everyone&apos;s happy with their tasks 🧊</div>}
+      {feed.map((sw) => {
+        const what = sw.backTaskId ? `“${title(sw.taskId)}” ↔ “${title(sw.backTaskId)}”` : `“${title(sw.taskId)}”`;
+        const [badge, cls] =
+          sw.status === "pending"
+            ? [`waiting for ${name(sw.toId)}`, "bg-amber-100 text-amber-800"]
+            : sw.status === "done"
+              ? ["swapped ✓", "bg-mint text-ink"]
+              : sw.status === "cancelled"
+                ? ["cancelled", "bg-ink/6 text-ink/60"]
+                : ["said no", "bg-ink/6 text-ink/60"];
+        return (
+          <div key={sw.id} className={`card p-5 ${sw.status === "declined" || sw.status === "cancelled" ? "opacity-60" : ""}`}>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex -space-x-2">
+                <Avatar emoji={emoji(sw.fromId)} size={36} ring="#fefdfe" />
+                <Avatar emoji={emoji(sw.toId)} size={36} ring="#fefdfe" />
               </div>
-            )}
+              <div className="min-w-0 flex-1">
+                <div className="font-black">
+                  {sw.status === "done"
+                    ? `${name(sw.fromId)} and ${name(sw.toId)} swapped ${what}`
+                    : `${name(sw.fromId)} asked ${name(sw.toId)} to ${sw.backTaskId ? `trade ${what}` : `take ${what}`}`}
+                </div>
+                {sw.reason && <div className="text-sm text-ink/60">“{sw.reason}”</div>}
+                {sw.overload && sw.status !== "declined" && sw.status !== "cancelled" && <div className="mt-1 text-sm font-bold text-pink">⚠ {sw.overload}</div>}
+              </div>
+              <span className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${cls}`}>{badge}</span>
+            </div>
           </div>
         );
       })}

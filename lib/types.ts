@@ -132,9 +132,15 @@ export interface SwapRequest {
   taskId: string;
   fromId: string;
   reason: string;
-  status: "open" | "done" | "declined";
-  toId?: string; // who took it over
+  // "open" is the old lead-approves flow (kept for saved data). Teammates now sort swaps out
+  // between themselves ("pending" → "done"/"declined") and the lead is only told.
+  status: "open" | "pending" | "done" | "declined" | "cancelled";
+  toId?: string; // who took it over (or who was asked, while pending)
+  backTaskId?: string; // a trade: the requester took this one in return
+  peer?: boolean; // agreed between teammates, not decided by the lead
+  overload?: string; // warning shown when it was sent, e.g. "Ben goes to 130%"
   createdAt: number;
+  respondedAt?: number;
 }
 
 export interface LogEntry {
