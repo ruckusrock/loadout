@@ -16,11 +16,15 @@ export default function ShaderBg({
   className = "",
   colors = PINK,
   fallback = "blob-bg",
+  reflection = 0.1,
+  brightness = 1.3,
 }: {
   calm?: boolean;
   className?: string;
   colors?: ShaderColors;
   fallback?: string;
+  reflection?: number;
+  brightness?: number;
 }) {
   const still = useReducedMotion();
 
@@ -46,13 +50,13 @@ export default function ShaderBg({
           color1={colors[0]}
           color2={colors[1]}
           color3={colors[2]}
-          reflection={0.1}
+          reflection={reflection}
           cAzimuthAngle={180}
           cPolarAngle={80}
           cDistance={3.4}
           cameraZoom={9.1}
           lightType="3d"
-          brightness={1.3}
+          brightness={brightness}
           grain="off"
           grainBlending={0}
           envPreset="city"

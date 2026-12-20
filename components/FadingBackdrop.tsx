@@ -7,6 +7,9 @@ import ShaderBg, { type ShaderColors } from "./ShaderBg";
 // Homepage pink: all pink, no mint blob, so the hero fades pink to white (or carbon) with no aquamarine anywhere.
 const PINK_ONLY: ShaderColors = ["#ff3d96", "#e4137b", "#ff8cc3"];
 
+// Dark mode hero: a deeper pink with a glossier sheen (more reflection, less brightness).
+const PINK_DARK: ShaderColors = ["#d4106c", "#8f0a4e", "#ff5aa8"];
+
 // The pink gradient's twin: same shader, same grid, but carbon black with a faint pink and mint glow.
 const CARBON: ShaderColors = ["#2a1020", "#0c0a0e", "#12332a"];
 
@@ -28,7 +31,11 @@ export function FadingBackdrop({ hero, dark }: { hero: RefObject<HTMLElement | n
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
       {!covered && (
         <>
-          <ShaderBg colors={PINK_ONLY} fallback="pink-bg" />
+          {dark ? (
+            <ShaderBg colors={PINK_DARK} fallback="pink-bg-dark" reflection={0.55} brightness={1.05} />
+          ) : (
+            <ShaderBg colors={PINK_ONLY} fallback="pink-bg" />
+          )}
           <div className="grid-bg absolute inset-0" />
           <div className="ribs absolute inset-0 opacity-60" />
         </>
