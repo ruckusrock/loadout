@@ -1,5 +1,5 @@
-// Two fictional demo workspaces so judges can try everything in one click.
-// All people, firms and clients here are made up.
+// Two fictional sample workspaces. The site no longer loads them; scripts/sample-cases.ts
+// uses them to reproduce the numbers on the evidence page. All people and firms are made up.
 
 import { planProject, uid } from "./engine";
 import type { Member, Project, Submission, Task, TaskStatus, Workspace, WorkspaceConfig } from "./types";

@@ -2,7 +2,7 @@
 
 ATLAS Hackathon 2026 · **MG4 · Team Workload Balancer**
 
-**Live demo (no login):** https://loadout-pearl.vercel.app
+**Live site:** https://loadoutproject.netlify.app
 
 Student project teams split work unevenly and miss deadlines. Loadout breaks a project into tasks with AI, matches each task to whoever has the skills **and** the free time, flags overload before it happens, pre-reviews submissions, and combines everyone's work into one report.
 
@@ -29,7 +29,7 @@ npm run dev
 ```
 
 ## Deploy (public, no login)
-Deploy to Vercel, connect an **Upstash for Redis** database from the project's Storage tab (it adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`), and set `GEMINI_API_KEY` (from https://aistudio.google.com/apikey) in the project's environment variables. On Netlify: Project configuration → Environment variables. The demo buttons on the homepage load fictional data, so judges never need an account.
+Deploy to Vercel, connect an **Upstash for Redis** database from the project's Storage tab (it adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`), and set `GEMINI_API_KEY` (from https://aistudio.google.com/apikey) in the project's environment variables. On Netlify: Project configuration → Environment variables. The homepage has cards to create a student or firm team, plus a log-in / sign-up form for employees and students.
 
 ## How the AI is used
 Runs on **Google AI Studio (Gemini)**: `gemini-3.8-flash`, falling back to `gemini-3.5-flash-lite`, with JSON-schema output. It's called only from server routes, so the key never reaches the browser.
@@ -43,4 +43,4 @@ Runs on **Google AI Studio (Gemini)**: `gemini-3.8-flash`, falling back to `gemi
 
 Who gets which task is decided by a transparent engine (`lib/engine.ts`), not the AI, so every pick can be explained.
 
-All people, teams, firms and clients in the demo are made up.
+The sample profiles in the people directory are made up.

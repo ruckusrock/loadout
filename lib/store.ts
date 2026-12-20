@@ -4,7 +4,6 @@ import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { planProject, suggestFor, horizonWeeks, openHours, uid } from "./engine";
-import { firmDemo, studentDemo } from "./seed";
 import type {
   IntegrationReport,
   Member,
@@ -25,11 +24,9 @@ interface State {
   hydrated: boolean;
 
   ws: () => Workspace | undefined;
-  loadDemo: (mode: "student" | "firm", as: "admin" | "member") => string;
   addWorkspace: (w: Workspace) => void;
   setActive: (id: string) => void;
   setViewer: (v: Viewer) => void;
-  resetDemos: () => void;
 
   update: (fn: (w: Workspace) => Workspace) => void;
   log: (text: string) => void;
@@ -69,27 +66,9 @@ export const useStore = create<State>()(
 
       ws: () => get().workspaces.find((w) => w.id === get().activeId),
 
-      loadDemo: (mode, as) => {
-        const id = mode === "student" ? "demo-student" : "demo-firm";
-        const existing = get().workspaces.find((w) => w.id === id);
-        const w = existing ?? (mode === "student" ? studentDemo() : firmDemo());
-        const firstMember = w.members.find((m) => !m.isAdmin)!;
-        set((s) => ({
-          workspaces: existing ? s.workspaces : [...s.workspaces, w],
-          activeId: id,
-          viewer: as === "admin" ? { kind: "admin" } : { kind: "member", memberId: firstMember.id },
-        }));
-        return id;
-      },
       addWorkspace: (w) => set((s) => ({ workspaces: [...s.workspaces.filter((x) => x.id !== w.id), w], activeId: w.id, viewer: { kind: "admin" } })),
       setActive: (id) => set({ activeId: id }),
       setViewer: (v) => set({ viewer: v }),
-      resetDemos: () =>
-        set((s) => ({
-          workspaces: s.workspaces.map((w) =>
-            w.id === "demo-student" ? studentDemo() : w.id === "demo-firm" ? firmDemo() : w,
-          ),
-        })),
 
       update: (fn) => set((s) => ({ workspaces: mapWs(s, fn) })),
       log: (text) => get().update((w) => ({ ...w, activity: [entry(text), ...w.activity].slice(0, 40) })),

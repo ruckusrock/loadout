@@ -44,9 +44,9 @@ function bestSkillOnly(w: Workspace, tasks: Task[]) {
 }
 
 const cases: [string, Workspace][] = [
-  ["Byte Squad (5 students, canteen app)", cloneBlank(studentDemo())],
-  ["Nimbus Labs (12-person firm)", cloneBlank(firmDemo())],
-  ["Byte Squad, one member has 1 h/week (exams)", cloneBlank(studentDemo(), (w) => { w.members[2].hoursPerWeek = 1; })],
+  ["Sample student team (5 students)", cloneBlank(studentDemo())],
+  ["Sample firm (12 people)", cloneBlank(firmDemo())],
+  ["Sample student team, one member has 1 h/week (exams)", cloneBlank(studentDemo(), (w) => { w.members[2].hoursPerWeek = 1; })],
 ];
 for (const [title, w] of cases) {
   const project = w.projects[0];
