@@ -16,6 +16,7 @@ import { HallOfFame, SquadLevel } from "@/components/admin/Fun";
 import { NeedsYou } from "@/components/admin/Attention";
 import { Standup } from "@/components/admin/Standup";
 import { Starter } from "@/components/admin/Starter";
+import { SaveTeam } from "@/components/admin/SaveTeam";
 import { Avatar, Dial, LoadBar, Pill, SourceTag } from "@/components/bits";
 import { useStore, swapOptions } from "@/lib/store";
 import { fairnessScore, ledger, loadPercent, progress, projectRisk, uid, vibeLine } from "@/lib/engine";
@@ -121,6 +122,8 @@ function Admin() {
           <Plus size={18} /> new {v.project.toLowerCase()}
         </button>
       </div>
+
+      <SaveTeam ws={ws} toast={toast} />
 
       <Starter
         ws={ws}
