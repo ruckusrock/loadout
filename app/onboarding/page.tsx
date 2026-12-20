@@ -146,6 +146,7 @@ function Onboarding() {
     }
     // "you" step → tune
     if (!me.name.trim()) return setErr("what should we call you? this is your nickname, shown to the team");
+    if (!mySkills.length) return setErr("add at least one skill, so the AI knows which tasks suit you");
     if (loggedIn === undefined) return setErr("hold on a second…");
     if (!loggedIn) {
       const u = account.username.trim().toLowerCase().replace(/^@/, "");
@@ -377,7 +378,7 @@ function Onboarding() {
                         <input type="number" value={me.hours} onChange={(e) => setMe({ ...me, hours: Number(e.target.value) || 1 })} className="w-20 rounded-xl bg-cream px-3 py-2 text-ink" />
                       </label>
                       <SkillPicker value={mySkills} onChange={setMySkills} light />
-                      <p className="text-xs text-cream/75">optional. your skills help the AI decide which tasks to give you. you can change them later in the Team tab.</p>
+                      <p className="text-xs text-cream/75">required. your skills help the AI decide which tasks to give you. you can change them later in the Team tab.</p>
                     </div>
                   </>
                 )}
