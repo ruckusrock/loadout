@@ -41,6 +41,7 @@ import type {
 } from "@/lib/social/types";
 import { memberIdFor, REACTIONS } from "@/lib/social/types";
 import type { Review, Skill } from "@/lib/types";
+import { DriftBackdrop } from "@/components/DriftBackdrop";
 
 // Member portal for employees (one firm at a time) and students (many groups): log in, accept join
 // requests, then do your tasks, with XP, streaks, badges and confetti to keep it fun.
@@ -49,7 +50,9 @@ export default function EmployeePortal() {
   const username = useSession();
   const status = useSocialStatus();
   return (
-    <div className="grid-bg-ink min-h-screen">
+    <div className={`min-h-screen ${username ? "grid-bg-ink" : ""}`}>
+      {/* Moving background on the sign-in screen only; the dashboard stays calm. */}
+      {!username && <DriftBackdrop vivid />}
       <header className="grain relative z-30 bg-pink text-cream">
         <div className="blob-bg absolute inset-0 opacity-70" />
         <div className="ribs absolute inset-0 opacity-50" />

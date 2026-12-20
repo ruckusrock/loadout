@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BarChart3, Bell, BookOpen, FolderKanban, ListChecks, Repeat, RotateCcw, Settings2, Users } from "lucide-react";
 import { useHydrated, useStore } from "@/lib/store";
 import { Avatar } from "./bits";
+import { DriftBackdrop } from "./DriftBackdrop";
 import { MuteButton } from "./MuteButton";
 import { HelpGuide } from "./HelpGuide";
 import { ask } from "./Dialog";
@@ -47,7 +48,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   if (!hydrated) return <div className="grid min-h-screen place-items-center text-sm text-ink/50">loading…</div>;
   if (!ws)
     return (
-      <div className="grid min-h-screen place-items-center p-6 text-center">
+      <div className="relative grid min-h-screen place-items-center p-6 text-center">
+        <DriftBackdrop vivid />
         <div>
           <div className="display text-5xl">no team yet</div>
           <p className="mt-3 text-ink/60">pick a demo or set up your own.</p>
