@@ -61,7 +61,7 @@ export function HowItWorks() {
   // People who turn off motion get a plain grid with every card visible.
   if (reduce)
     return (
-      <section id="how" className="bg-cream py-24">
+      <section id="how" className="relative py-24">
         {heading}
         <div className="mx-auto mt-10 grid max-w-6xl gap-5 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-3">
           {steps.map(([n, t, d], i) => <Card key={n} n={n} t={t} d={d} i={i} />)}
@@ -70,7 +70,7 @@ export function HowItWorks() {
     );
 
   return (
-    <section id="how" ref={section} className="relative bg-cream" style={{ height: `calc(100svh + ${distance}px)` }}>
+    <section id="how" ref={section} className="relative" style={{ height: `calc(100svh + ${distance}px)` }}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
         {heading}
         <motion.div ref={track} style={{ x }} className="mt-10 flex w-max gap-6 pr-12 pl-5 sm:pl-[max(2rem,calc((100vw-72rem)/2+2rem))]">

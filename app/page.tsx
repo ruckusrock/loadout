@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, ArrowUpRight, Building2, GraduationCap, Sparkles } from "lucide-react";
-import ShaderBg from "@/components/ShaderBg";
+import { FadingBackdrop } from "@/components/FadingBackdrop";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Avatar, SpinBadge, Squiggle, Sticker } from "@/components/bits";
 import { useStore } from "@/lib/store";
@@ -16,6 +17,10 @@ const line = {
 
 export default function Home() {
   const router = useRouter();
+  const hero = useRef<HTMLElement>(null);
+  // As the background turns white, the white hero text fades out with it, so it never sits unreadable on white.
+  const { scrollYProgress: heroProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
+  const heroFade = useTransform(heroProgress, [0.3, 0.75], [1, 0]);
   const loadDemo = useStore((s) => s.loadDemo);
   const enter = (mode: "student" | "firm") => {
     loadDemo(mode, "admin");
@@ -26,10 +31,8 @@ export default function Home() {
   return (
     <main className="overflow-x-clip">
       {/* ───────── HERO ───────── */}
-      <section className="grain relative min-h-[100svh] overflow-hidden text-cream">
-        <ShaderBg />
-        <div className="grid-bg absolute inset-0" />
-        <div className="ribs absolute inset-0 opacity-60" />
+      <FadingBackdrop hero={hero} />
+      <motion.section ref={hero} style={{ opacity: heroFade }} className="grain relative min-h-[100svh] overflow-hidden text-cream">
 
         {/* nav */}
         <nav className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 pt-5 sm:px-8">
@@ -128,13 +131,10 @@ export default function Home() {
         <div className="absolute right-5 bottom-6 z-20 sm:right-10 sm:bottom-10">
           <SpinBadge text="try the demo · no sign-up" onClick={toDemo} />
         </div>
-        {/* soft fade into the next section instead of a hard edge */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 h-44 bottom-0 z-[5] bg-gradient-to-b from-transparent to-cream" />
-      </section>
+      </motion.section>
 
       {/* ───────── DEMO PICKER ───────── */}
-      <section id="demo" className="grid-bg-ink relative px-5 py-24 sm:px-8">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 h-44 top-0 bg-gradient-to-b from-cream to-transparent" />
+      <section id="demo" className="relative px-5 py-24 sm:px-8">
         <div className="relative mx-auto max-w-6xl">
           <p className="text-sm font-bold text-pink">school teams and office teams: no login, just poke around.</p>
           <h2 className="display mt-3 text-[clamp(40px,7vw,96px)] text-ink">
@@ -255,7 +255,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-cream px-5 py-12 text-center sm:px-8">
+      <section className="relative bg-cream px-5 py-12 text-center sm:px-8">
         <p className="mx-auto max-w-2xl text-lg font-bold text-ink">
           In one study of 677 engineering students, 85% had hit a team problem in the past year, most often a “slacker teammate”.
         </p>
@@ -264,8 +264,8 @@ export default function Home() {
         </Link>
       </section>
 
-      <div aria-hidden className="h-28 bg-gradient-to-b from-cream to-ink" />
-      <footer className="bg-ink px-5 py-10 text-center text-xs text-cream/60 sm:px-8">
+      <div aria-hidden className="relative h-28 bg-gradient-to-b from-cream to-ink" />
+      <footer className="relative bg-ink px-5 py-10 text-center text-xs text-cream/60 sm:px-8">
         loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · every person, team and firm in the demo is made up · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
       </footer>
     </main>
