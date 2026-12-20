@@ -49,7 +49,7 @@ export function HallOfFame({ ws }: { ws: Workspace }) {
       {list.length === 0 ? (
         <p className="mt-3 text-sm text-ink/55">no awards yet. approve some work and the trophies start rolling in.</p>
       ) : (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((a, i) => (
             <motion.div
               key={a.id}
