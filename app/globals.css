@@ -103,21 +103,8 @@ body {
   border-radius: 28px;
   box-shadow: 0 1px 0 rgb(35 6 26 / 0.04), 0 18px 40px -28px rgb(168 11 88 / 0.35);
 }
-/* Computers and tablets: cards become the same liquid glass as the phone's tab bar and menu,
-   but frosted enough (a milky tint plus blur) that text on them stays easy to read. */
+/* Computers and tablets: cards stay plain, like on the phone. Only the small glass pills are glass. */
 @media (min-width: 640px) {
-  .card {
-    background: linear-gradient(160deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.5));
-    -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.03);
-    backdrop-filter: blur(14px) saturate(180%) brightness(1.03);
-    border: 1px solid rgb(255 255 255 / 0.7);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.95),
-      inset 0 -1px 1px rgb(255 255 255 / 0.4),
-      inset 0 0 18px rgb(255 255 255 / 0.3),
-      0 18px 40px -22px rgb(35 6 26 / 0.35),
-      0 2px 6px rgb(228 19 123 / 0.08);
-  }
   /* small glass pills (tabs, filters): clear glass, with a glossy pink drop when selected */
   .pill-glass {
     background: linear-gradient(160deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.2));
