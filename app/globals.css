@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pink: #e4137b;
+  --color-pink-deep: #a80b58;
+  --color-pink-soft: #ff6fb1;
+  --color-mint: #7ff5cf;
+  --color-mint-deep: #22c896;
+  --color-cream: #fefdfe;
+  --color-ink: #23061a;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --animate-spin-slow: spin 14s linear infinite;
+}
+
+html {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-mint);
+  color: var(--color-ink);
+}
+
+/* Extra-wide, extra-heavy display type (the poster headline look) */
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.04em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+.display-soft {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+/* faint poster grid */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.09) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.grid-bg-ink {
+  background-image:
+    linear-gradient(to right, rgb(35 6 26 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(35 6 26 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ribbed glass stripes like a frosted shower door */
+.ribs {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.06) 0px,
+    rgb(255 255 255 / 0.06) 2px,
+    transparent 2px,
+    transparent 9px
+  );
+}
+
+/* film grain */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.1;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.glass {
+  background: linear-gradient(140deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.12));
+  border: 1px solid rgb(255 255 255 / 0.55);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 20px 50px -20px rgb(80 0 40 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.6);
+}
+
+.glass-pink {
+  background: linear-gradient(140deg, rgb(168 11 88 / 0.55), rgb(228 19 123 / 0.35));
+  border: 1px solid rgb(255 255 255 / 0.45);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 24px 60px -20px rgb(60 0 30 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+
+.card {
+  background: white;
+  border: 1px solid rgb(35 6 26 / 0.08);
+  border-radius: 28px;
+  box-shadow: 0 1px 0 rgb(35 6 26 / 0.04), 0 18px 40px -28px rgb(168 11 88 / 0.35);
+}
+
+/* Fallback / backdrop when WebGL is off */
+.blob-bg {
+  background:
+    radial-gradient(60% 70% at 70% 60%, #7ff5cf 0%, transparent 55%),
+    radial-gradient(50% 60% at 25% 30%, #ff6fb1 0%, transparent 60%),
+    radial-gradient(80% 80% at 50% 50%, #e4137b 0%, #a80b58 100%);
+  filter: saturate(1.1);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
