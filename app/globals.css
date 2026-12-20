@@ -113,6 +113,31 @@ body {
   filter: saturate(1.1);
 }
 
+/* Same blobs as above, all pink (homepage hero) */
+.pink-bg {
+  background:
+    radial-gradient(60% 70% at 70% 60%, #ff8cc3 0%, transparent 55%),
+    radial-gradient(50% 60% at 25% 30%, #ff6fb1 0%, transparent 60%),
+    radial-gradient(80% 80% at 50% 50%, #e4137b 0%, #a80b58 100%);
+  filter: saturate(1.1);
+}
+
+/* Deeper, glossier pink for dark mode (homepage hero) */
+.pink-bg-dark {
+  background:
+    radial-gradient(40% 30% at 30% 20%, rgb(255 190 225 / 0.35) 0%, transparent 70%),
+    radial-gradient(60% 70% at 70% 60%, #ff5aa8 0%, transparent 55%),
+    radial-gradient(80% 80% at 50% 50%, #b00c60 0%, #6e063a 100%);
+}
+
+/* Same blobs as above, in carbon black (homepage backdrop, last stretch of the scroll) */
+.carbon-bg {
+  background:
+    radial-gradient(60% 70% at 70% 60%, rgb(127 245 207 / 0.16) 0%, transparent 55%),
+    radial-gradient(50% 60% at 25% 30%, rgb(255 61 150 / 0.22) 0%, transparent 60%),
+    radial-gradient(80% 80% at 50% 50%, #17141a 0%, #08070a 100%);
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
