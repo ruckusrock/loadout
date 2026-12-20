@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowUpRight, Building2, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, GraduationCap, Sparkles } from "lucide-react";
 import ShaderBg from "@/components/ShaderBg";
 import { Avatar, SpinBadge, Squiggle, Sticker } from "@/components/bits";
 import { useStore } from "@/lib/store";
@@ -58,7 +58,7 @@ export default function Home() {
         </nav>
 
         {/* headline */}
-        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] sm:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] pb-16 sm:px-8">
           <h1 className="display text-[clamp(54px,13.4vw,212px)] drop-shadow-[0_6px_30px_rgba(120,0,60,.35)]">
             {[
               <>
@@ -85,11 +85,13 @@ export default function Home() {
             and taps you on the shoulder before anyone drowns. that&apos;s it. 😌
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }} className="mt-6 flex flex-wrap gap-3">
-            <button onClick={toDemo} className="group flex items-center gap-2 rounded-full bg-cream py-2 pr-5 pl-2 text-sm font-bold text-pink shadow-xl transition hover:gap-3">
-              <span className="h-7 w-12 rounded-full bg-gradient-to-r from-mint to-mint-deep" />
-              Begin now
+            <button onClick={toDemo} className="group flex items-center gap-2 rounded-full bg-cream py-2 pr-2 pl-5 text-sm font-bold text-pink shadow-xl transition hover:scale-[1.03]">
+              Try the demo
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-pink text-cream transition group-hover:translate-x-0.5">
+                <ArrowRight size={15} />
+              </span>
             </button>
-            <Link href="/onboarding" className="flex items-center gap-1 rounded-full border-2 border-cream/70 px-5 py-2 text-sm font-bold backdrop-blur-sm transition hover:bg-cream/15">
+            <Link href="/onboarding" className="flex items-center gap-1 rounded-full border-2 border-cream/70 px-5 py-2.5 text-sm font-bold backdrop-blur-sm transition hover:bg-cream/15">
               Set up my team <ArrowUpRight size={16} />
             </Link>
           </motion.div>

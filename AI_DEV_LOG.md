@@ -137,7 +137,7 @@ Added a **re-split with AI** button on each project: it asks the AI for a fresh 
 **Tested:** a scripted run on the API (reacting to unfinished work refused, flagging someone else's task refused, the lead sees the stuck reason, the member sees reactions and their flag), then in the browser in both portals and at phone size. Deployed.
 
 ### 20 Dec: gap check against the Round 2 rubric (Claude Code, cloud session)
-All six steps happened in one Claude Code session, 16:50 to 17:00 IST on 20 Dec, and this table was written at the end of that session. Steps are in the order they happened.
+Steps 1–6 happened in one Claude Code session, 16:50 to 17:00 IST on 20 Dec, and this table was written at the end of that session. Steps are in the order they happened.
 
 | Step | Tool | What we asked | What came back | What we checked or changed |
 |---|---|---|---|---|
@@ -147,6 +147,7 @@ All six steps happened in one Claude Code session, 16:50 to 17:00 IST on 20 Dec,
 | 4 | Claude Code | "Build a page judges can read: problem, sources, comparison, results, user tests." | New `/evidence` page, linked from the home menu ("Why it works"), a one-line research strip above the footer, and the footer. | User-test table stays empty and says "testing in progress" until we run real tests. We will not invent results. Checked at 1280 px and 375 px: no sideways scrolling. |
 | 5 | Claude Code | "Throw awkward input at every AI route." | `scripts/bad-input-test.mjs`: empty body, null fields, 50,000-character brief, script tags, negative hours, emoji and Hindi text, broken JSON. 35/35 handled with a friendly message, no crash. | First run gave 4 false failures: our own rate limit (10 calls a minute) blocked the test. Fixed the test by giving each call its own address. Limit: this ran without an AI key, so it tests the no-AI path; repeat with the key set. |
 | 6 | Claude Code | "The site is for school and office teams. Guide first-time users, keep the colours." | "How do I use this?" button in every portal header opens a 6-step plain-language guide. Each demo card now says the first thing to try. | Checked every button name in the guide against the real labels (e.g. "new project", "needs you", "AI standup") and fixed two that didn't match. Screenshot checked at phone size. |
+| 7 | Claude Code | (17:05 IST) "This hero button looks like leftover unfinished code, make it cleaner." | The "Begin now" button had a decorative mint bar in front of the text that looked like an empty progress bar. | Replaced it with a clear "Try the demo" label and a pink arrow circle, matching the menu button that does the same thing. Added space under the hero buttons so they no longer touch the section edge. Checked at 1440 px and 390 px. |
 
 ### Still to do (log these when done)
 - [x] Add `GROQ_API_KEY` and test all 4 AI features live (see above)
