@@ -4,6 +4,9 @@ import { useState, type RefObject } from "react";
 import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import ShaderBg, { type ShaderColors } from "./ShaderBg";
 
+// Homepage pink: all pink, no mint blob, so the hero fades pink to white (or carbon) with no aquamarine anywhere.
+const PINK_ONLY: ShaderColors = ["#ff3d96", "#e4137b", "#ff8cc3"];
+
 // The pink gradient's twin: same shader, same grid, but carbon black with a faint pink and mint glow.
 const CARBON: ShaderColors = ["#2a1020", "#0c0a0e", "#12332a"];
 
@@ -25,7 +28,7 @@ export function FadingBackdrop({ hero, dark }: { hero: RefObject<HTMLElement | n
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
       {!covered && (
         <>
-          <ShaderBg />
+          <ShaderBg colors={PINK_ONLY} fallback="pink-bg" />
           <div className="grid-bg absolute inset-0" />
           <div className="ribs absolute inset-0 opacity-60" />
         </>
