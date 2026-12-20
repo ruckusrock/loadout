@@ -65,7 +65,11 @@ export const TeamSyncInput = z.object({
     .object({
       name: shortText(60),
       mode: z.enum(["student", "firm"]),
-      members: z.array(z.object({ id: z.string(), name: z.string(), emoji: z.string(), role: z.string(), username: z.string().optional() })).max(60),
+      members: z
+        .array(z.object({ id: z.string(), name: z.string(), emoji: z.string(), role: z.string(), username: z.string().optional(), hoursPerWeek: z.number().min(0).max(80).optional() }))
+        .max(60),
+      weeks: z.number().min(0).max(60).optional(),
+      limit: z.number().min(50).max(300).optional(),
       projects: z.array(z.object({ id: z.string(), title: z.string(), createdAt: z.number().optional() })).max(40),
       tasks: z
         .array(
@@ -88,6 +92,7 @@ export const TeamSyncInput = z.object({
       updatedAt: z.number(),
     })
     .optional(),
+  appliedSwaps: z.array(z.string().max(40)).max(200).optional(),
 });
 
 export const SubmitInput = z.object({
@@ -110,3 +115,16 @@ export const SubmitInput = z.object({
 export const ReactInput = z.object({ key, username, teamId: z.string().min(6).max(40), taskId: z.string().min(1).max(80), emoji: z.enum(["🔥", "👏", "💯"]) });
 
 export const StuckInput = z.object({ key, username, teamId: z.string().min(6).max(40), taskId: z.string().min(1).max(80), reason: z.string().trim().max(200).optional() });
+
+const teamId = z.string().min(6).max(40);
+export const SwapRequestInput = z.object({
+  key,
+  username,
+  teamId,
+  toUsername: username,
+  taskId: z.string().min(1).max(80),
+  backTaskId: z.string().min(1).max(80).optional(),
+  reason: z.string().trim().max(200).default(""),
+  overload: z.string().trim().max(120).optional(),
+});
+export const SwapAnswerInput = z.object({ key, username, teamId, swapId: z.string().min(4).max(40), action: z.enum(["accept", "decline", "cancel"]) });

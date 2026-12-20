@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useModalKeys } from "./Dialog";
 import { HelpCircle, X } from "lucide-react";
 
@@ -18,11 +18,17 @@ export function HelpGuide() {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const ref = useModalKeys(open, close);
+  // the phone menu opens the guide too
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener("loadout:help", show);
+    return () => window.removeEventListener("loadout:help", show);
+  }, []);
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1 rounded-full border border-cream/60 px-3 py-1 text-[12px] font-bold transition hover:bg-cream hover:text-pink"
+        className="hidden items-center gap-1 rounded-full sm:flex border border-cream/60 px-3 py-1 text-[12px] font-bold transition hover:bg-cream hover:text-pink"
       >
         <HelpCircle size={14} aria-hidden /> <span>How do I use this?</span>
       </button>

@@ -1,13 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
-import { RotateCcw } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { BarChart3, Bell, BookOpen, FolderKanban, ListChecks, Repeat, RotateCcw, Settings2, Users } from "lucide-react";
 import { useHydrated, useStore } from "@/lib/store";
 import { Avatar } from "./bits";
 import { MuteButton } from "./MuteButton";
 import { HelpGuide } from "./HelpGuide";
 import { ask } from "./Dialog";
+import { BellButton, NotificationsPanel, openLeadTab, PhoneMenu, usePendingSwapCount, useUnread, type Note } from "./Inbox";
+import type { Workspace } from "@/lib/types";
+
+/** The lead's notifications: what happened in the team, newest first (swaps, joins, hand-ins...). */
+function leadNotes(ws: Workspace): Note[] {
+  return ws.activity.slice(0, 40).map((a) => {
+    const first = [...a.text][0] ?? "";
+    const hasEmoji = /\p{Extended_Pictographic}/u.test(first);
+    const emoji = hasEmoji ? first : /joined/i.test(a.text) ? "🎉" : /approved/i.test(a.text) ? "✅" : /sent back/i.test(a.text) ? "↩️" : /AI|report/i.test(a.text) ? "✦" : "•";
+    const text = hasEmoji ? a.text.slice(first.length).trim() : a.text;
+    const tone: Note["tone"] = /🔁|swap/i.test(a.text) ? "info" : /joined|approved/i.test(a.text) ? "good" : /stuck|heads up|over/i.test(a.text) ? "warn" : "info";
+    return { id: `${ws.id}:${a.id}`, emoji, text: text.charAt(0).toUpperCase() + text.slice(1), at: a.at, tone };
+  });
+}
 
 export function useAIStatus() {
   const [on, setOn] = useState<boolean | null>(null);
@@ -25,6 +39,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const ws = useStore((s) => s.workspaces.find((w) => w.id === s.activeId));
   const resetDemos = useStore((s) => s.resetDemos);
   const ai = useAIStatus();
+  const [notesOpen, setNotesOpen] = useState(false);
+  const notes = useMemo(() => (ws ? leadNotes(ws) : []), [ws]);
+  const { unread, seen, markAll } = useUnread(`lead-${ws?.id ?? "none"}`, notes);
+  const swapCount = usePendingSwapCount();
 
   if (!hydrated) return <div className="grid min-h-screen place-items-center text-sm text-ink/50">loading…</div>;
   if (!ws)
@@ -61,6 +79,19 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="ml-auto flex items-center gap-2">
+            <PhoneMenu
+              items={[
+                { label: "Notifications", icon: <Bell size={18} />, count: unread.length, strong: true, run: () => setNotesOpen(true) },
+                { label: "Swap requests", icon: <Repeat size={18} />, count: swapCount, strong: true, run: () => openLeadTab("swaps") },
+                { label: `${ws.config.vocabulary.project.charAt(0).toUpperCase()}${ws.config.vocabulary.project.slice(1)}s`, icon: <FolderKanban size={18} />, run: () => openLeadTab("projects") },
+                { label: "My tasks", icon: <ListChecks size={18} />, run: () => openLeadTab("mine") },
+                { label: "Team", icon: <Users size={18} />, run: () => openLeadTab("team") },
+                { label: "Contribution ledger", icon: <BarChart3 size={18} />, run: () => openLeadTab("ledger") },
+                { label: "Workspace setup", icon: <Settings2 size={18} />, run: () => openLeadTab("setup") },
+                { label: "How do I use this?", icon: <BookOpen size={18} />, run: () => window.dispatchEvent(new Event("loadout:help")) },
+              ]}
+            />
+            <BellButton count={unread.length} onClick={() => setNotesOpen(true)} className="hidden sm:flex" />
             <HelpGuide />
             <MuteButton />
             <span
@@ -100,6 +131,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+      <NotificationsPanel open={notesOpen} close={() => setNotesOpen(false)} notes={notes} seen={seen} markAll={markAll} empty="nothing's happened in the team yet." />
       {children}
     </div>
   );

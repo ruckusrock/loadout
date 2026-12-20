@@ -142,13 +142,18 @@ export function studentDemo(): Workspace {
     { id: uid(), taskId: t("c").id, memberId: t("c").assigneeId!, content: "Tokens: pink #E4137B, white, turquoise accent. Inter for body. Buttons, cards and inputs done in Figma.", link: "https://example.com/styles", createdAt: Date.now() - 1 * 864e5, review: { verdict: "needs_work", summary: "Nice system, but contrast hasn't been checked yet.", checklist: [{ item: "Colour + type tokens listed", met: true, note: "" }, { item: "Button, card, input components", met: true, note: "" }, { item: "Contrast checked", met: false, note: "no mention of a contrast check" }], source: "offline" } },
   ];
   ws.submissions = subs;
+  // swaps are sorted out between teammates; the lead only sees what happened
+  const g = t("g"), h = t("h");
   ws.swaps = [
-    { id: uid(), taskId: t("f").id, fromId: "arjun", reason: "Physics exam on day 9, I can't do the staff screen too 😵", status: "open", createdAt: Date.now() - 2 * 36e5 },
+    { id: uid(), taskId: t("f").id, fromId: "arjun", toId: "riya", reason: "Physics exam on day 9, I can't do the staff screen too 😵", status: "pending", peer: true, createdAt: Date.now() - 2 * 36e5 },
+    ...(g.assigneeId && h.assigneeId && g.assigneeId !== h.assigneeId
+      ? [{ id: uid(), taskId: g.id, fromId: h.assigneeId, toId: g.assigneeId, backTaskId: h.id, reason: "I'd rather present than test, happy to trade", status: "done" as const, peer: true, createdAt: Date.now() - 30 * 36e5, respondedAt: Date.now() - 28 * 36e5 }]
+      : []),
   ];
   ws.activity = [
     { id: uid(), at: Date.now() - 6 * 864e5, text: "Workspace set up for a student team" },
     { id: uid(), at: Date.now() - 6 * 864e5, text: "AI broke the Canteen app into 8 tasks" },
-    { id: uid(), at: Date.now() - 2 * 36e5, text: "Arjun asked to swap the staff screen" },
+    { id: uid(), at: Date.now() - 2 * 36e5, text: "🔁 Arjun asked Riya to take the staff screen (waiting for Riya)" },
   ];
   return ws;
 }

@@ -3,10 +3,14 @@
 import { ask } from "@/components/Dialog";
 import { Field } from "@/components/Field";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, LogOut, Send, X } from "lucide-react";
+import { Bell, Check, ListChecks, LogOut, Mail, Repeat, Send, User, X } from "lucide-react";
+import { BellButton, NotificationsPanel, PhoneMenu, useUnread } from "@/components/Inbox";
+import { canSwap, memberNotes, SwapModal, SwapRequests } from "@/components/member/Swaps";
 import { Avatar } from "@/components/bits";
+import { SkillPicker } from "@/components/SkillPicker";
 import { Confetti } from "@/components/Confetti";
 import { MuteButton } from "@/components/MuteButton";
 import { sfx } from "@/lib/sfx";
@@ -64,13 +68,14 @@ export default function EmployeePortal() {
           <div className="ml-auto">
             <MuteButton />
           </div>
+          <div id="member-header-slot" className="flex items-center gap-2" />
           {username && (
             <button
               onClick={async () => {
                 await social("logout", { username }).catch(() => null);
                 session.clear();
               }}
-              className="flex items-center gap-1.5 rounded-full border border-cream/50 px-3 py-1 text-xs font-bold hover:bg-cream/20"
+              className="hidden items-center gap-1.5 rounded-full border border-cream/50 px-3 py-1 text-xs font-bold hover:bg-cream/20 sm:flex"
             >
               <LogOut size={13} /> log out<span className="hidden sm:inline"> @{username}</span>
             </button>
@@ -96,22 +101,6 @@ export default function EmployeePortal() {
 
 /* ───────────────────────── login / sign up ───────────────────────── */
 
-const SKILLS = [
-  "React",
-  "Node",
-  "Python",
-  "Figma",
-  "UI/UX",
-  "Database",
-  "Testing",
-  "Docs",
-  "Research",
-  "Presentation",
-  "DevOps",
-  "Marketing",
-  "Copywriting",
-  "Planning",
-];
 
 function Auth() {
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
@@ -129,7 +118,6 @@ function Auth() {
     null,
   );
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [custom, setCustom] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const username = f.username.trim().toLowerCase().replace(/^@/, "");
@@ -171,14 +159,6 @@ function Auth() {
     setBusy(false);
   }
 
-  const toggle = (name: string) =>
-    setSkills((s) =>
-      s.some((x) => x.name === name)
-        ? s.filter((x) => x.name !== name)
-        : s.length >= 8
-          ? s
-          : [...s, { name, level: 3 }],
-    );
   const input =
     "w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 text-sm outline-none focus:border-pink focus-visible:ring-2 focus-visible:ring-pink/40";
 
@@ -316,64 +296,7 @@ function Auth() {
                     className={input}
                   />
                   </Field>
-                  <div>
-                    <div className="text-xs font-bold text-ink/50">
-                      skills (tap the dots to set your level)
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {SKILLS.map((s) => (
-                        <button
-                          key={s}
-                          onClick={() => toggle(s)}
-                          className={`rounded-full px-2.5 py-1 text-xs font-bold ${skills.some((x) => x.name === s) ? "bg-pink text-cream" : "bg-ink/6"}`}
-                        >
-                          {s}
-                        </button>
-                      ))}
-                      <input
-                        value={custom}
-                        onChange={(e) => setCustom(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && custom.trim()) {
-                            toggle(custom.trim().slice(0, 24));
-                            setCustom("");
-                          }
-                        }}
-                        placeholder="+ other, press enter"
-                        className="w-36 rounded-full border border-ink/10 px-2.5 py-1 text-xs"
-                      />
-                    </div>
-                    {skills.length > 0 && (
-                      <div className="mt-3 space-y-1">
-                        {skills.map((s) => (
-                          <div
-                            key={s.name}
-                            className="flex items-center gap-2 text-sm"
-                          >
-                            <span className="w-28 truncate font-bold">
-                              {s.name}
-                            </span>
-                            {[1, 2, 3, 4, 5].map((l) => (
-                              <button
-                                key={l}
-                                aria-label={`${s.name} level ${l}`}
-                                onClick={() =>
-                                  setSkills((all) =>
-                                    all.map((x) =>
-                                      x.name === s.name
-                                        ? { ...x, level: l }
-                                        : x,
-                                    ),
-                                  )
-                                }
-                                className={`h-3.5 w-3.5 rounded-full ${l <= s.level ? "bg-pink" : "bg-ink/10"}`}
-                              />
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <SkillPicker value={skills} onChange={setSkills} />
                   <label className="flex items-center gap-3 text-sm">
                     free hours / week
                     <input
@@ -452,6 +375,29 @@ function Dashboard({ username }: { username: string }) {
   const [burst, setBurst] = useState(0);
   const [welcome, setWelcome] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [swapping, setSwapping] = useState<{ team: MyTeam; task: Task } | null>(null);
+  const [bellOpen, setBellOpen] = useState(false);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setSlot(document.getElementById("member-header-slot")), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const jump = useCallback((id: string) => {
+    setBellOpen(false);
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  }, []);
+  const notes = useMemo(
+    () =>
+      data
+        ? memberNotes(username, data.invites, data.teams, {
+            swaps: () => jump("swaps"),
+            invites: () => jump("join-requests"),
+            task: (teamId) => jump(`team-${teamId}`),
+          })
+        : [],
+    [data, username, jump],
+  );
+  const { unread, seen, markAll } = useUnread(`member-${username}`, notes);
 
   const say = useCallback((msg: string) => {
     setToast(msg);
@@ -540,9 +486,46 @@ function Dashboard({ username }: { username: string }) {
   const inTeam = data.teams.length > 0;
   const stats = funStats(username, data.teams, data.profile.accountType);
   const p = data.profile;
+  const swapsForMe = data.teams.flatMap((t) => t.swaps).filter((w) => w.toUsername === username && w.status === "pending").length;
+  // open swaps sit near the top; with nothing open, the section moves under the tasks
+  const swapsOpen = data.teams.some((t) => t.swaps.some((w) => w.status === "pending"));
 
   return (
     <div>
+      {slot &&
+        createPortal(
+          <>
+            {inTeam && (
+              <button
+                onClick={() => jump("swaps")}
+                className="hidden items-center gap-1.5 rounded-full border border-cream/50 px-2.5 py-1 text-xs font-bold hover:bg-cream/20 sm:flex"
+              >
+                <Repeat size={13} aria-hidden /> swap requests
+                {swapsForMe > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-cream px-1 text-[10px] font-black text-pink">{swapsForMe}</span>}
+              </button>
+            )}
+            <BellButton count={unread.length} onClick={() => setBellOpen(true)} className="hidden sm:flex" />
+            <PhoneMenu
+              items={[
+                { label: "Notifications", icon: <Bell size={18} />, count: unread.length, strong: true, run: () => setBellOpen(true) },
+                ...(inTeam ? [{ label: "Swap requests", icon: <Repeat size={18} />, count: swapsForMe, strong: true, run: () => jump("swaps") }] : []),
+                ...(pending.length || !inTeam ? [{ label: "Join requests", icon: <Mail size={18} />, count: pending.length, run: () => jump("join-requests") }] : []),
+                ...(inTeam ? [{ label: "My tasks", icon: <ListChecks size={18} />, run: () => jump(`team-${data.teams[0].invite.teamId}`) }] : []),
+                { label: "My account", icon: <User size={18} />, run: () => jump("account") },
+                {
+                  label: `Log out @${username}`,
+                  icon: <LogOut size={18} />,
+                  run: async () => {
+                    await social("logout", { username }).catch(() => null);
+                    session.clear();
+                  },
+                },
+              ]}
+            />
+          </>,
+          slot,
+        )}
+      <NotificationsPanel open={bellOpen} close={() => setBellOpen(false)} notes={notes} seen={seen} markAll={markAll} />
       <Confetti burst={burst} />
       <div aria-live="polite" role="status" className="sr-only">{toast}</div>
       <AnimatePresence>
@@ -634,7 +617,7 @@ function Dashboard({ username }: { username: string }) {
 
       {/* join requests */}
       {(pending.length > 0 || !inTeam) && (
-        <section className="mt-10">
+        <section id="join-requests" className="mt-10 scroll-mt-6">
           <h2 className="display-soft text-2xl">
             join requests{" "}
             {pending.length > 0 && (
@@ -696,6 +679,10 @@ function Dashboard({ username }: { username: string }) {
             </div>
           )}
         </section>
+      )}
+
+      {inTeam && swapsOpen && (
+        <SwapRequests teams={data.teams} username={username} reload={load} say={say} />
       )}
 
       {inTeam && (
@@ -814,10 +801,14 @@ function Dashboard({ username }: { username: string }) {
               team={team}
               username={username}
               onSubmit={(task) => setSubmitting({ team, task })}
+              onSwap={(task) => setSwapping({ team, task })}
               reload={load}
               say={say}
             />
           ))}
+          {!swapsOpen && (
+            <SwapRequests teams={data.teams} username={username} reload={load} say={say} />
+          )}
         </>
       )}
 
@@ -826,6 +817,23 @@ function Dashboard({ username }: { username: string }) {
         email={data.account.email}
         onChanged={load}
       />
+
+      <AnimatePresence>
+        {swapping && (
+          <SwapModal
+            team={swapping.team}
+            task={swapping.task}
+            username={username}
+            close={() => setSwapping(null)}
+            done={(msg) => {
+              setSwapping(null);
+              sfx("pop");
+              say(msg);
+              load();
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {submitting && (
@@ -903,12 +911,14 @@ function TeamSpace({
   team,
   username,
   onSubmit,
+  onSwap,
   reload,
   say,
 }: {
   team: MyTeam;
   username: string;
   onSubmit: (t: Task) => void;
+  onSwap: (t: Task) => void;
   reload: () => void;
   say: (s: string) => void;
 }) {
@@ -932,7 +942,7 @@ function TeamSpace({
   const board = squadBoard(team, username);
   const done = mine.filter((t) => t.status === "approved").length;
   return (
-    <section className="mt-12">
+    <section id={`team-${team.invite.teamId}`} className="mt-12 scroll-mt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="display text-4xl text-ink">{team.invite.teamName}</h2>
         <span className="text-xs text-ink/45">
@@ -1006,6 +1016,14 @@ function TeamSpace({
                         🆘 you flagged: <b>{team.stuck[t.id].reason}</b>
                       </div>
                     )}
+                    {(() => {
+                      const w = team.swaps.find((x) => x.status === "pending" && (x.taskId === t.id || x.backTaskId === t.id));
+                      return w ? (
+                        <div className="mt-3 rounded-2xl bg-sky-100 px-3 py-2 text-sm text-sky-900">
+                          🔁 {w.fromUsername === username ? `waiting for ${w.toName.split(" ")[0]} to answer your swap request` : `${w.fromName.split(" ")[0]} wants to swap this`}
+                        </div>
+                      ) : null;
+                    })()}
                     {canSubmit && (
                       <div className="mt-4 flex flex-wrap gap-2">
                         <button onClick={() => onSubmit(t)} className="flex items-center gap-1.5 rounded-full bg-pink px-4 py-2 text-sm font-black text-cream">
@@ -1014,6 +1032,11 @@ function TeamSpace({
                         <button onClick={() => stuck(t, !team.stuck?.[t.id])} className="rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-bold">
                           {team.stuck?.[t.id] ? "I'm unstuck ✓" : "I'm stuck 🆘"}
                         </button>
+                        {canSwap(team, t, username) && (
+                          <button onClick={() => onSwap(t)} className="flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-bold hover:border-pink" title="Ask a teammate to take this or trade tasks with you">
+                            <Repeat size={14} aria-hidden /> swap
+                          </button>
+                        )}
                       </div>
                     )}
                   </motion.div>

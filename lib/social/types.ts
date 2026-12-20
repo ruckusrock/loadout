@@ -36,7 +36,9 @@ export interface Invite {
 export interface TeamSnapshot {
   name: string;
   mode: "student" | "firm";
-  members: { id: string; name: string; emoji: string; role: string; username?: string }[];
+  members: { id: string; name: string; emoji: string; role: string; username?: string; hoursPerWeek?: number }[];
+  weeks?: number; // planning window, so members can see how full someone's plate is
+  limit?: number; // overload line in percent
   projects: { id: string; title: string; createdAt?: number }[];
   tasks: {
     id: string;
@@ -65,8 +67,34 @@ export interface RemoteSubmission {
   createdAt: number;
 }
 
+export type PeerSwapStatus = "pending" | "accepted" | "declined" | "cancelled";
+
+/** One teammate asks another to take a task, optionally trading one back. The lead is only told. */
+export interface PeerSwap {
+  id: string;
+  teamId: string;
+  teamName: string;
+  fromUsername: string;
+  fromName: string;
+  fromEmoji: string;
+  toUsername: string;
+  toName: string;
+  toEmoji: string;
+  taskId: string;
+  taskTitle: string;
+  backTaskId?: string; // a trade: the requester takes this one in return
+  backTitle?: string;
+  reason: string;
+  overload?: string; // e.g. "Ben goes to 130%", worked out when the request was sent
+  status: PeerSwapStatus;
+  createdAt: number;
+  respondedAt?: number;
+  applied?: boolean; // the lead's workspace has taken the change in
+}
+
 export interface MyTeam {
   invite: Invite;
+  swaps: PeerSwap[]; // swaps this person sent or received in this team
   snapshot: TeamSnapshot | null;
   submissions: RemoteSubmission[];
   reactions: Record<string, Record<string, string>>; // taskId -> username -> emoji

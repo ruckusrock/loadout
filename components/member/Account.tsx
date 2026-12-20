@@ -194,7 +194,7 @@ export function AccountCard({ username, email, onChanged }: { username: string; 
     );
 
   return (
-    <section className="card mt-12 p-5">
+    <section id="account" className="card mt-12 scroll-mt-6 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="display-soft text-lg">account</div>

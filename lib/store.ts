@@ -11,6 +11,7 @@ import type {
   Project,
   Review,
   Submission,
+  SwapRequest,
   Task,
   Workspace,
 } from "./types";
@@ -45,6 +46,7 @@ interface State {
   adminDecision: (taskId: string, approve: boolean, note: string) => void;
   requestSwap: (taskId: string, fromId: string, reason: string) => void;
   resolveSwap: (swapId: string, toId: string | null) => void;
+  applyPeerSwap: (s: SwapRequest, line: string) => void;
   setReport: (projectId: string, report: IntegrationReport) => void;
   upsertMember: (m: Member) => void;
   removeMember: (id: string) => void;
@@ -203,6 +205,23 @@ export const useStore = create<State>()(
             swaps: w.swaps.map((s) => (s.id === swapId ? { ...s, status: toId ? "done" : "declined", toId: toId ?? undefined } : s)),
             tasks: toId ? w.tasks.map((t) => (t.id === sw.taskId ? { ...t, assigneeId: toId } : t)) : w.tasks,
             activity: [entry(toId ? `Swap done: moved to ${to?.name}` : "Swap declined"), ...w.activity],
+          };
+        }),
+
+      // teammates agreed a swap on their own devices: move the task(s) here and tell the lead
+      applyPeerSwap: (sw, line) =>
+        get().update((w) => {
+          if (w.swaps.some((x) => x.id === sw.id)) return w;
+          return {
+            ...w,
+            swaps: [...w.swaps, sw],
+            tasks:
+              sw.status === "done" && sw.toId
+                ? w.tasks.map((t) =>
+                    t.id === sw.taskId && t.assigneeId === sw.fromId ? { ...t, assigneeId: sw.toId! } : sw.backTaskId && t.id === sw.backTaskId && t.assigneeId === sw.toId ? { ...t, assigneeId: sw.fromId } : t,
+                  )
+                : w.tasks,
+            activity: [entry(line), ...w.activity],
           };
         }),
 
