@@ -6,17 +6,17 @@ export const metadata = { title: "Why Loadout: the problem, the evidence, the te
 // Numbers below come from `npx tsx scripts/sample-cases.ts` (made-up teams only).
 const cases = [
   {
-    title: "Byte Squad: 5 students, 8 tasks",
+    title: "Sample student team: 5 students, 8 tasks",
     rows: [["Split evenly", "67%", "0", "7", "88"], ["Most skilled gets it", "67%", "0", "1", "83"], ["Loadout", "87%", "0", "1", "75"]],
     note: "Loadout's “stretch mode” was on, so it gave some tasks to people who want to learn. That costs a little fairness on purpose.",
   },
   {
-    title: "Nimbus Labs: 6 people, 8 tasks",
+    title: "Sample firm: 6 people, 8 tasks",
     rows: [["Split evenly", "65%", "0", "5", "63"], ["Most skilled gets it", "32%", "0", "0", "75"], ["Loadout", "32%", "0", "0", "75"]],
     note: "Here the skilled-first rule and Loadout agree, because nobody is short of time.",
   },
   {
-    title: "Byte Squad when one person has only 1 hour a week",
+    title: "Sample student team when one person has only 1 hour a week",
     rows: [["Split evenly", "267%", "1", "7", "58"], ["Most skilled gets it", "267%", "1", "1", "55"], ["Loadout", "87%", "0", "2", "61"]],
     note: "The case the problem is about. Both simple rules bury the busy student; Loadout does not.",
   },
@@ -111,7 +111,7 @@ export default function Evidence() {
             <div className="mt-4 rounded-2xl border-2 border-dashed border-pink/50 bg-pink/5 p-5">
               <p className="font-bold">Testing is in progress. No results are claimed yet.</p>
               <p className="mt-1 text-sm">
-                The test is one minute: open the demo, then find who is overloaded and approve one task. We record the time, where they got stuck, and what we changed.
+                The test is one minute: create a team, add a project, then find who is overloaded and approve one task. We record the time, where they got stuck, and what we changed.
               </p>
             </div>
           ) : (
@@ -130,8 +130,8 @@ export default function Evidence() {
 
         <section className="rounded-3xl bg-ink p-8 text-cream">
           <h2 className="display text-3xl">Try it in a minute</h2>
-          <p className="mt-2 text-cream/80">No account needed. Pick the student team demo and look for the red “overloaded” warning.</p>
-          <Link href="/#demo" className="mt-5 inline-block rounded-full bg-mint px-6 py-3 font-black text-ink">Open the demo →</Link>
+          <p className="mt-2 text-cream/80">Create a student team, add a project and look for the red “overloaded” warning.</p>
+          <Link href="/#start" className="mt-5 inline-block rounded-full bg-mint px-6 py-3 font-black text-ink">Create a team →</Link>
         </section>
       </div>
     </main>

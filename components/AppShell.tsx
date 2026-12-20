@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BarChart3, Bell, BookOpen, FolderKanban, ListChecks, Repeat, RotateCcw, Settings2, Users } from "lucide-react";
+import { BarChart3, Bell, BookOpen, FolderKanban, ListChecks, Repeat, Settings2, Users } from "lucide-react";
 import { useHydrated, useStore } from "@/lib/store";
 import { Avatar } from "./bits";
 import { MuteButton } from "./MuteButton";
 import { HelpGuide } from "./HelpGuide";
-import { ask } from "./Dialog";
 import { BellButton, NotificationsPanel, openLeadTab, PhoneMenu, usePendingSwapCount, useUnread, type Note } from "./Inbox";
 import type { Workspace } from "@/lib/types";
 
@@ -37,7 +36,6 @@ export function useAIStatus() {
 export default function AppShell({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
   const ws = useStore((s) => s.workspaces.find((w) => w.id === s.activeId));
-  const resetDemos = useStore((s) => s.resetDemos);
   const ai = useAIStatus();
   const [notesOpen, setNotesOpen] = useState(false);
   const notes = useMemo(() => (ws ? leadNotes(ws) : []), [ws]);
@@ -50,16 +48,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <div className="grid min-h-screen place-items-center p-6 text-center">
         <div>
           <div className="display text-5xl">no team yet</div>
-          <p className="mt-3 text-ink/60">pick a demo or set up your own.</p>
-          <Link href="/#demo" className="mt-6 inline-block rounded-full bg-pink px-5 py-2.5 font-bold text-cream">
-            go to demos →
+          <p className="mt-3 text-ink/60">set up your team to get started.</p>
+          <Link href="/#start" className="mt-6 inline-block rounded-full bg-pink px-5 py-2.5 font-bold text-cream">
+            create a team →
           </Link>
         </div>
       </div>
     );
 
   const admin = ws.members.find((m) => m.isAdmin);
-  const isDemo = ws.id.startsWith("demo-");
 
   return (
     <div className="grid-bg-ink min-h-screen">
@@ -102,26 +99,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
             >
               {ai === null ? "…" : ai ? "✦ AI live" : "AI offline mode"}
             </span>
-            {isDemo && (
-              <button
-                onClick={async () => {
-                  if (
-                    await ask({
-                      title: "Start the demo again?",
-                      body: "Every change you made in the demo is undone and the made-up teams go back to how they started.",
-                      confirm: "Reset demo",
-                      danger: true,
-                    })
-                  )
-                    resetDemos();
-                }}
-                title="Reset demo data"
-                aria-label="Reset demo data"
-                className="rounded-full border border-cream/40 p-1.5 transition hover:bg-cream/20"
-              >
-                <RotateCcw size={14} aria-hidden />
-              </button>
-            )}
             <span className="flex items-center gap-2 rounded-full bg-cream py-1 pr-3 pl-1 text-sm font-bold text-ink">
               <Avatar emoji={admin?.emoji ?? "🧢"} size={26} ring="transparent" />
               <span className="hidden sm:inline">

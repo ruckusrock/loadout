@@ -187,7 +187,7 @@ export function SourceTag({ source }: { source?: "ai" | "offline" | "seed" }) {
   const map = {
     ai: ["✦ live AI", "bg-mint text-ink"],
     offline: ["offline planner", "bg-amber-100 text-amber-800"],
-    seed: ["demo data", "bg-pink/10 text-pink"],
+    seed: ["sample data", "bg-pink/10 text-pink"],
   } as const;
   const [label, cls] = map[source];
   return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${cls}`}>{label}</span>;

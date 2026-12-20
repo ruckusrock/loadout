@@ -2,20 +2,19 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, ArrowUpRight, Menu, X, Building2, GraduationCap, Sparkles } from "lucide-react";
 import { FadingBackdrop } from "@/components/FadingBackdrop";
 import { HowItWorks } from "@/components/HowItWorks";
+import { MemberAuth } from "@/components/member/MemberAuth";
 import { Avatar, SpinBadge, Squiggle, Sticker } from "@/components/bits";
-import { useStore } from "@/lib/store";
 
 const NAV = [
   ["How it works", "#how"],
   ["Features", "#features"],
-  ["Firms & teams", "#demo"],
+  ["Start a team", "#start"],
   ["Why it works", "/evidence"],
-  ["Employees", "/member"],
+  ["Log in / sign up", "#login"],
 ] as const;
 
 const line = {
@@ -24,19 +23,13 @@ const line = {
 };
 
 export default function Home() {
-  const router = useRouter();
   const hero = useRef<HTMLElement>(null);
   const extras = useRef<HTMLElement>(null);
   const [menu, setMenu] = useState(false);
   // As the background turns white, the white hero text fades out with it, so it never sits unreadable on white.
   const { scrollYProgress: heroProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
   const heroFade = useTransform(heroProgress, [0.25, 0.7], [1, 0]);
-  const loadDemo = useStore((s) => s.loadDemo);
-  const enter = (mode: "student" | "firm") => {
-    loadDemo(mode, "admin");
-    router.push("/admin");
-  };
-  const toDemo = () => document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
+  const toStart = () => document.getElementById("start")?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <main className="overflow-x-clip">
@@ -61,8 +54,8 @@ export default function Home() {
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={toDemo} className="rounded-full border-2 border-cream px-4 py-1.5 text-[12px] font-bold transition hover:bg-cream hover:text-pink">
-              Try the demo
+            <button onClick={toStart} className="rounded-full border-2 border-cream px-4 py-1.5 text-[12px] font-bold transition hover:bg-cream hover:text-pink">
+              Create a team
             </button>
             {/* phones: the links above are hidden, so offer them in a menu */}
             <button
@@ -88,7 +81,7 @@ export default function Home() {
 
         {/* headline */}
         <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] pb-24 sm:px-8">
-          <h1 className="display max-w-[68vw] text-[clamp(52px,9vw,150px)] drop-shadow-[0_4px_24px_rgba(120,0,60,.55)] max-sm:max-w-none">
+          <h1 className="display max-w-[68vw] text-[clamp(34px,11.5vw,150px)] sm:text-[clamp(52px,9vw,150px)] drop-shadow-[0_4px_24px_rgba(120,0,60,.55)] max-sm:max-w-none">
             {[
               <>
                 <span className="text-mint">#</span>NOBODY
@@ -114,15 +107,15 @@ export default function Home() {
             and taps you on the shoulder before anyone drowns. that&apos;s it. 😌
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }} className="mt-6 flex flex-wrap gap-3">
-            <button onClick={toDemo} className="group flex items-center gap-2 rounded-full bg-cream py-2 pr-2 pl-5 text-sm font-bold text-pink shadow-xl transition hover:scale-[1.03]">
-              Try the demo
+            <button onClick={toStart} className="group flex items-center gap-2 rounded-full bg-cream py-2 pr-2 pl-5 text-sm font-bold text-pink shadow-xl transition hover:scale-[1.03]">
+              Create a team
               <span className="grid h-7 w-7 place-items-center rounded-full bg-pink text-cream transition group-hover:translate-x-0.5">
                 <ArrowRight size={15} />
               </span>
             </button>
-            <Link href="/onboarding" className="flex items-center gap-1 rounded-full border-2 border-cream/70 px-5 py-2.5 text-sm font-bold backdrop-blur-sm transition hover:bg-cream/15">
-              Set up my team <ArrowUpRight size={16} />
-            </Link>
+            <a href="#login" className="flex items-center gap-1 rounded-full border-2 border-cream/70 px-5 py-2.5 text-sm font-bold backdrop-blur-sm transition hover:bg-cream/15">
+              Log in / sign up <ArrowUpRight size={16} />
+            </a>
           </motion.div>
         </div>
 
@@ -153,35 +146,33 @@ export default function Home() {
         </div>
 
         <div className="absolute right-5 bottom-6 z-20 sm:right-10 sm:bottom-10">
-          <SpinBadge text="try the demo · no sign-up" onClick={toDemo} />
+          <SpinBadge text="create a team · free" onClick={toStart} />
         </div>
       </motion.section>
 
-      {/* ───────── DEMO PICKER ───────── */}
-      <section id="demo" className="relative px-5 py-40 sm:px-8">
+      {/* ───────── START: create a team, or log in ───────── */}
+      <section id="start" className="relative px-5 py-40 sm:px-8">
         <div className="relative mx-auto max-w-6xl">
-          <p className="text-sm font-bold text-pink">school teams and office teams: no login, just poke around.</p>
-          <h2 className="display mt-3 text-[clamp(40px,7vw,96px)] text-ink">
-            pick your <span className="text-pink">vibe</span>
+          <p className="text-sm font-bold text-pink">two ways in. pick the one that fits you.</p>
+          <h2 className="display mt-3 text-[clamp(36px,7vw,96px)] text-ink">
+            start your <span className="text-pink">team</span>
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             {[
               {
-                mode: "student" as const,
+                mode: "student",
                 icon: <GraduationCap />,
                 tag: "student project team",
-                name: "Byte Squad",
-                text: "5 students, a canteen pre-order app, a physics exam in the way. watch the AI keep it fair.",
-                lead: "enter as team lead",
+                name: "Student team",
+                text: "a quick 2-minute setup. exam-aware hours, simple words, and a ledger for grading.",
                 tilt: -1.5,
               },
               {
-                mode: "firm" as const,
+                mode: "firm",
                 icon: <Building2 />,
                 tag: "firm / organisation",
-                name: "Nimbus Labs",
-                text: "a 12-person IT studio building a clinic booking app. sprints, code review, client sign-off.",
-                lead: "enter as delivery lead",
+                name: "Firm or office",
+                text: "set up your firm once. the app tunes phases, skills, words and overload rules to you.",
                 tilt: 1.5,
               },
             ].map((d, i) => (
@@ -196,45 +187,40 @@ export default function Home() {
               >
                 <div className="ribs absolute inset-0 opacity-40" />
                 <div className="relative">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2 rounded-full border border-cream/40 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
                       {d.icon} {d.tag}
                     </span>
-                    <Sparkles className="text-mint" />
+                    <Sparkles className="shrink-0 text-mint" />
                   </div>
-                  <h3 className="display mt-10 text-6xl">{d.name}</h3>
+                  <h3 className="display mt-10 text-[clamp(34px,10vw,60px)] break-words">{d.name}</h3>
                   <p className="mt-4 max-w-sm text-cream/85">{d.text}</p>
-                  <p className="mt-5 max-w-sm rounded-2xl bg-cream/15 px-4 py-2 text-[13px] font-semibold">
-                    👉 first thing to try: {d.mode === "student" ? "find who is overloaded (red bar), then open the swap request." : "open a project and read why the AI picked each person."}
-                  </p>
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <button onClick={() => enter(d.mode)} className="rounded-full bg-mint px-5 py-2.5 text-sm font-black text-ink transition hover:scale-105">
-                      {d.lead} →
-                    </button>
+                    <Link href={`/onboarding?type=${d.mode}`} className="rounded-full bg-mint px-5 py-2.5 text-sm font-black text-ink transition hover:scale-105">
+                      create this team →
+                    </Link>
                   </div>
                 </div>
               </motion.div>
             ))}
           </div>
+
           <motion.div
+            id="login"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="card mt-6 flex flex-wrap items-center justify-between gap-4 p-6"
+            className="mt-10 grid items-start gap-6 md:grid-cols-[1fr_440px]"
           >
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-pink">employee or teammate?</div>
-              <div className="display-soft mt-1 text-2xl text-ink">get your @username, accept join requests, do your tasks.</div>
+            <div className="pt-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-pink">employee or student?</div>
+              <h3 className="display-soft mt-1 text-3xl text-ink sm:text-4xl">log in or sign up here.</h3>
+              <p className="mt-3 max-w-md text-ink/65">
+                get your @username, accept join requests from your team, and do your tasks. your lead finds you by your @username.
+              </p>
             </div>
-            <Link href="/member" className="rounded-full bg-ink px-5 py-3 text-sm font-black text-cream transition hover:scale-105">
-              employee portal: log in / sign up →
-            </Link>
+            <MemberAuth />
           </motion.div>
-          <div className="mt-8 text-center">
-            <Link href="/onboarding" className="inline-flex items-center gap-2 text-sm font-bold text-ink underline decoration-pink decoration-2 underline-offset-4 hover:text-pink">
-              or set up your own firm / team in 2 minutes <ArrowUpRight size={16} />
-            </Link>
-          </div>
         </div>
       </section>
 
@@ -286,7 +272,7 @@ export default function Home() {
       </section>
 
             <footer className="relative px-5 pt-6 pb-12 text-center text-xs text-ink/60 sm:px-8">
-        loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · every person, team and firm in the demo is made up · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
+        loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
       </footer>
     </main>
   );
