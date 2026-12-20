@@ -60,7 +60,7 @@ function CursorTint({ dark }: { dark: boolean }) {
   // Dark mode: a light bubble, dimmer than the light mode one, so it reads as a soft sheen on carbon.
   // Light mode: a soft black bubble, slightly dark on the cream page.
   // Dark mode: a dimmer white bubble.
-  const rgb = dark ? "255 255 255" : "0 0 0";
+  const rgb = dark ? "255 255 255" : "127 255 212";
   const bg = useMotionTemplate`radial-gradient(${radius}px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.32 : 0.48}) 0%, rgb(${rgb} / ${dark ? 0.15 : 0.24}) 40%, transparent 72%)`;
   if (!on) return null;
   return <motion.div className="absolute inset-0" style={{ background: bg, opacity: visible }} />;
