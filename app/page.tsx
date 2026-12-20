@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Building2, GraduationCap, Sparkles } from "lucide-react";
 import ShaderBg from "@/components/ShaderBg";
+import { HowItWorks } from "@/components/HowItWorks";
 import { Avatar, SpinBadge, Squiggle, Sticker } from "@/components/bits";
 import { useStore } from "@/lib/store";
 
@@ -23,7 +24,7 @@ export default function Home() {
   const toDemo = () => document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <main className="overflow-x-hidden">
+    <main className="overflow-x-clip">
       {/* ───────── HERO ───────── */}
       <section className="grain relative min-h-[100svh] overflow-hidden text-cream">
         <ShaderBg />
@@ -211,37 +212,7 @@ export default function Home() {
       </section>
 
       {/* ───────── HOW IT WORKS ───────── */}
-      <section id="how" className="relative bg-cream px-5 py-24 sm:px-8">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="display text-[clamp(40px,7vw,96px)]">
-            how it <span className="text-pink">works</span>
-          </h2>
-          <div className="no-scrollbar mt-12 flex snap-x gap-5 overflow-x-auto pb-6">
-            {[
-              ["01", "tell it who you are", "student team or firm. firms fill a full profile and the app tunes itself: phases, skills, words, rules."],
-              ["02", "find your people", "search anyone's @username, skill or role and send a join request. they accept from their own employee portal."],
-              ["03", "drop the project", "one brief. the AI splits it into tasks with skills, hours, order and a clear 'done means…' list."],
-              ["04", "approve the picks", "every pick shows why: skill match, free hours, load after. swap anyone in one tap."],
-              ["05", "everyone just does their bit", "employees log in and see their tasks. before they submit, the AI checks it against 'done means…'."],
-              ["06", "it all comes together", "the AI stitches every submission into one preview, spots clashes and gaps, and scores readiness."],
-            ].map(([n, t, d], i) => (
-              <motion.div
-                key={n}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.07 }}
-                className="card w-72 shrink-0 snap-start p-6"
-                style={{ rotate: `${i % 2 ? 1.2 : -1.2}deg` }}
-              >
-                <div className="display text-5xl text-pink">{n}</div>
-                <div className="mt-6 text-lg font-black leading-tight">{t}</div>
-                <p className="mt-2 text-sm text-ink/65">{d}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HowItWorks />
 
       {/* ───────── FEATURES ───────── */}
       <section id="features" className="grain relative overflow-hidden bg-pink px-5 py-24 text-cream sm:px-8">
