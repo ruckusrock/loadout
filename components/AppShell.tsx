@@ -64,7 +64,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const admin = ws.members.find((m) => m.isAdmin);
 
   return (
-    <div className="grid-bg-ink min-h-screen">
+    <div className="work-page grid-bg-ink min-h-screen">
       <header className="grain relative z-30 overflow-visible bg-pink text-cream">
         <div className="blob-bg absolute inset-0 opacity-70" />
         <div className="ribs absolute inset-0 opacity-50" />
