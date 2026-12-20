@@ -59,7 +59,7 @@ export default function Home() {
         </nav>
 
         {/* headline */}
-        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] pb-16 sm:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] pb-48 sm:px-8">
           <h1 className="display text-[clamp(54px,13.4vw,212px)] drop-shadow-[0_6px_30px_rgba(120,0,60,.35)]">
             {[
               <>
@@ -128,11 +128,14 @@ export default function Home() {
         <div className="absolute right-5 bottom-6 z-20 sm:right-10 sm:bottom-10">
           <SpinBadge text="try the demo · no sign-up" onClick={toDemo} />
         </div>
+        {/* soft fade into the next section instead of a hard edge */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 h-44 bottom-0 z-[5] bg-gradient-to-b from-transparent to-cream" />
       </section>
 
       {/* ───────── DEMO PICKER ───────── */}
       <section id="demo" className="grid-bg-ink relative px-5 py-24 sm:px-8">
-        <div className="mx-auto max-w-6xl">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 h-44 top-0 bg-gradient-to-b from-cream to-transparent" />
+        <div className="relative mx-auto max-w-6xl">
           <p className="text-sm font-bold text-pink">school teams and office teams: no login, just poke around.</p>
           <h2 className="display mt-3 text-[clamp(40px,7vw,96px)] text-ink">
             pick your <span className="text-pink">vibe</span>
@@ -215,8 +218,10 @@ export default function Home() {
       <HowItWorks />
 
       {/* ───────── FEATURES ───────── */}
-      <section id="features" className="grain relative overflow-hidden bg-pink px-5 py-24 text-cream sm:px-8">
+      <section id="features" className="grain relative overflow-hidden bg-pink px-5 py-48 text-cream sm:px-8">
         <div className="grid-bg absolute inset-0" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 h-44 top-0 bg-gradient-to-b from-cream to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 h-44 bottom-0 bg-gradient-to-b from-transparent to-cream" />
         <div className="relative mx-auto max-w-6xl">
           <h2 className="display text-[clamp(40px,7vw,96px)]">
             the <span className="text-mint">extras</span>
@@ -259,6 +264,7 @@ export default function Home() {
         </Link>
       </section>
 
+      <div aria-hidden className="h-28 bg-gradient-to-b from-cream to-ink" />
       <footer className="bg-ink px-5 py-10 text-center text-xs text-cream/60 sm:px-8">
         loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · every person, team and firm in the demo is made up · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
       </footer>
