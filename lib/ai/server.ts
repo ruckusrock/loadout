@@ -68,12 +68,12 @@ type GeminiResponse = {
   error?: { code?: number; message?: string; status?: string };
 };
 
-async function callGemini(model: string, body: unknown) {
+async function callGemini(model: string, body: unknown, timeoutMs: number) {
   const res = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": aiKey() },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const json = (await res.json().catch(() => ({}))) as GeminiResponse;
   return { status: res.status, json };
@@ -90,7 +90,11 @@ export async function askAI<S extends z.ZodType>(opts: {
   const schema = jsonSchemaFor(opts.schema);
   let lastProblem = "AI isn't connected right now";
 
-  for (const model of MODELS) {
+  // Netlify stops a function after about 30 s, so the main model gets ~17 s and the lighter
+  // fallback the rest. Thinking is kept low: these tasks are short and the demo has to feel quick.
+  const budgets = [17_000, 9_000];
+  let useThinking = true;
+  for (const [mi, model] of MODELS.entries()) {
     // First try with the JSON schema enforced by Gemini. If the API refuses the schema itself,
     // try once more in plain JSON mode with the schema in the prompt: zod still checks the answer.
     let useSchema = true;
@@ -107,12 +111,13 @@ export async function askAI<S extends z.ZodType>(opts: {
           responseMimeType: "application/json",
           ...(useSchema ? { responseJsonSchema: schema } : {}),
           maxOutputTokens: 8192,
+          ...(useThinking ? { thinkingConfig: { thinkingLevel: model.includes("lite") ? "minimal" : "low" } } : {}),
           temperature: opts.effort === "low" ? 0.4 : 0.6,
         },
       };
       let status: number, json: GeminiResponse;
       try {
-        ({ status, json } = await callGemini(model, body));
+        ({ status, json } = await callGemini(model, body, budgets[mi] ?? 9_000));
       } catch (error) {
         console.error(`AI call failed on ${model}:`, error);
         lastProblem = "AI didn't answer in time";
@@ -121,6 +126,12 @@ export async function askAI<S extends z.ZodType>(opts: {
       if (status === 401 || status === 403 || (status === 400 && /api key/i.test(json.error?.message ?? ""))) {
         console.error(`Gemini rejected the key on ${model}:`, status, json.error?.status, json.error?.message);
         throw new AIUnavailable("AI key missing or invalid");
+      }
+      if (status === 400 && useThinking && /thinking/i.test(json.error?.message ?? "")) {
+        console.error(`Gemini refused the thinking setting on ${model}:`, json.error?.message);
+        useThinking = false;
+        attempt--; // doesn't count as the schema retry
+        continue;
       }
       if (status === 400 && useSchema) {
         console.error(`Gemini refused the schema on ${model}:`, json.error?.message);
