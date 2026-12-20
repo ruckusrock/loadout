@@ -205,7 +205,15 @@ export default function Home() {
                     <Link href={`/onboarding?type=${d.mode}`} className="rounded-full bg-mint px-5 py-2.5 text-sm font-black text-ink transition hover:scale-105">
                       create this team →
                     </Link>
-                    <a href="#login" className="rounded-full border-2 border-cream/70 px-5 py-2.5 text-sm font-bold transition hover:bg-cream/15">
+                    <a
+                      href="#login"
+                      onClick={(e) => {
+                        // bring the log-in card into the middle of the screen, so there's less scrolling to find it
+                        e.preventDefault();
+                        document.getElementById("login")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      }}
+                      className="rounded-full border-2 border-cream/70 px-5 py-2.5 text-sm font-bold transition hover:bg-cream/15"
+                    >
                       already have a team? log in
                     </a>
                   </div>
