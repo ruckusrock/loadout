@@ -98,7 +98,7 @@ body {
 }
 
 .card {
-  background: white;
+  background: var(--color-white);
   border: 1px solid rgb(35 6 26 / 0.08);
   border-radius: 28px;
   box-shadow: 0 1px 0 rgb(35 6 26 / 0.04), 0 18px 40px -28px rgb(168 11 88 / 0.35);
@@ -307,4 +307,44 @@ label {
 .drift-c { animation-name: drift-c; animation-duration: 25s; }
 @media (prefers-reduced-motion: reduce) {
   .drift { animation: none !important; will-change: auto; }
+}
+
+/* Homepage edge shapes (components/EdgeDecor.tsx): slow bob and turn, transform only. */
+@keyframes edge-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(6px, -22px, 0) rotate(20deg); }
+}
+.edge-float {
+  animation: edge-float 9s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-float { animation: none !important; will-change: auto; }
+}
+
+/* ── Site-wide dark mode (every page except the homepage, which has its own dark design) ──
+   The palette variables swap, so every bg-white / bg-cream / text-ink (and its /opacity forms) flips together.
+   Surfaces that are meant to stay coloured (pink, ink, mint, the homepage) put the original palette back
+   for everything inside them. */
+html.dark {
+  color-scheme: dark;
+  --color-cream: #17121a;
+  --color-ink: #f6eef3;
+  --color-white: #241b28;
+}
+html.dark :is(.bg-pink, .bg-pink-deep, .bg-pink-soft, .bg-mint, .bg-mint-deep, .bg-ink, [data-home], [class*="from-pink"], [class*="bg-pink"]) {
+  --color-cream: #fefdfe;
+  --color-ink: #23061a;
+  --color-white: #fff;
+}
+html.dark .grid-bg-ink {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+}
+html.dark .card {
+  border-color: rgb(255 255 255 / 0.12);
+}
+html.dark :is(input, textarea, select) {
+  color: var(--color-ink);
 }
