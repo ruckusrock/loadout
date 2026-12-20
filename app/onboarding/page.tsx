@@ -16,6 +16,11 @@ import { offlineSetup } from "@/lib/ai/offline";
 import type { SetupOut } from "@/lib/ai/schemas";
 import type { FirmProfile, Mode, Skill, StudentProfile, Workspace, WorkspaceConfig } from "@/lib/types";
 import { SkillPicker } from "@/components/SkillPicker";
+import { RecoveryCodeCard } from "@/components/member/Account";
+import { session, social, SocialFail, useSession } from "@/lib/social/client";
+
+// same rule as the @username directory
+const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
 
 const blankFirm: FirmProfile = {
   firmName: "",
@@ -93,6 +98,11 @@ function Onboarding() {
   const [firm, setFirm] = useState<FirmProfile>(blankFirm);
   const [student, setStudent] = useState<StudentProfile>({ teamName: "", institution: "", projectType: "School project" });
   const [me, setMe] = useState({ name: "", emoji: "🧢", role: "", hours: 6 });
+  // the lead's @username account: needed unless they're already logged in on this browser
+  const loggedIn = useSession();
+  const [account, setAccount] = useState({ username: "", email: "", password: "" });
+  // after a new account is made, its recovery code is shown once before the portal opens
+  const [made, setMade] = useState<{ ws: Workspace; code: string } | null>(null);
   const [mySkills, setMySkills] = useState<Skill[]>([]);
   const [config, setConfig] = useState<(WorkspaceConfig & { source: "ai" | "offline"; checks: string[] }) | null>(null);
   const [busy, setBusy] = useState(false);
@@ -135,12 +145,20 @@ function Onboarding() {
       return;
     }
     // "you" step → tune
-    if (!me.name.trim()) return setErr("what should we call you?");
+    if (!me.name.trim()) return setErr("what should we call you? this is your nickname, shown to the team");
+    if (loggedIn === undefined) return setErr("hold on a second…");
+    if (!loggedIn) {
+      const u = account.username.trim().toLowerCase().replace(/^@/, "");
+      if (!USERNAME_RE.test(u)) return setErr("pick a username: 3-20 characters, lowercase letters, numbers, _ or .");
+      if (!account.email.trim()) return setErr("add your email (it stays private, it's for password resets)");
+      if (!/^\S+@\S+\.\S+$/.test(account.email.trim())) return setErr("enter a valid email, like you@gmail.com");
+      if (account.password.length < 6) return setErr("password needs 6+ characters");
+    }
     await tune();
     setStep(step + 1);
   }
 
-  function finish() {
+  async function finish() {
     if (!config || !mode) return;
     const { source, checks: _checks, ...cfg } = config;
     void _checks;
@@ -171,8 +189,43 @@ function Onboarding() {
       swaps: [],
       activity: [{ id: uid(), at: Date.now(), text: `Workspace ${source === "ai" ? "tuned by AI" : "set up from a template"}` }],
     };
-    addWorkspace(ws);
-    router.push("/admin");
+    setErr("");
+    setBusy(true);
+    try {
+      let username = loggedIn ?? "";
+      let code = "";
+      if (!loggedIn) {
+        // make the account first, so the team is saved to it straight away
+        const u = account.username.trim().toLowerCase().replace(/^@/, "");
+        const r = await social<{ recoveryCode: string; profile: { username: string } }>("signup", {
+          password: account.password,
+          email: account.email.trim(),
+          profile: {
+            username: u,
+            accountType: mode === "firm" ? "employee" : "student",
+            displayName: me.name.trim(),
+            emoji: me.emoji || "🧢",
+            role: me.role.trim(),
+            skills: mySkills,
+            hoursPerWeek: Math.max(1, me.hours),
+            learning: [],
+          },
+        });
+        username = r.profile.username;
+        code = r.recoveryCode;
+        session.set(username);
+      }
+      const named: Workspace = { ...ws, leadAccount: username };
+      await social("lead/save", { username, workspace: named });
+      if (code) setMade({ ws: named, code });
+      else {
+        addWorkspace(named);
+        router.push("/admin");
+      }
+    } catch (e) {
+      setErr(e instanceof SocialFail ? e.message : "couldn't reach the server, try again");
+    }
+    setBusy(false);
   }
 
   const youStep = mode === "firm" ? FIRM_STEPS.length : 1;
@@ -300,8 +353,24 @@ function Onboarding() {
                     <div className="mt-6 space-y-3">
                       <div className="flex gap-2">
                         <input value={me.emoji} aria-label="Your emoji" onChange={(e) => setMe({ ...me, emoji: e.target.value.slice(0, 2) })} className="w-16 self-end rounded-2xl bg-cream px-2 py-3 text-center text-xl" />
-                        <Field label="Your name (required)" light className="flex-1"><input value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} placeholder="e.g. Aarav…" name="name" autoComplete="given-name" className="w-full rounded-2xl bg-cream px-4 py-3 font-bold placeholder:text-ink/35" /></Field>
+                        <Field label="Your nickname (required)" light className="flex-1"><input value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} placeholder="e.g. Aarav…" name="nickname" autoComplete="nickname" className="w-full rounded-2xl bg-cream px-4 py-3 font-bold placeholder:text-ink/35" /></Field>
                       </div>
+                      {loggedIn === undefined ? null : loggedIn ? (
+                        <p className="rounded-2xl bg-cream/20 px-4 py-3 text-sm text-cream">you&apos;re logged in as <b>@{loggedIn}</b>. this team will be saved to that account.</p>
+                      ) : (
+                        <div className="space-y-3 rounded-3xl bg-ink/25 p-4">
+                          <p className="text-sm font-bold text-cream">make your account. you&apos;ll log in with it later to get back to this team.</p>
+                          <Field label="Pick a username (required)" light>
+                            <input value={account.username} onChange={(e) => setAccount({ ...account, username: e.target.value })} placeholder="e.g. aarav_lead…" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" />
+                          </Field>
+                          <Field label="Email (private, only for password resets) (required)" light>
+                            <input value={account.email} onChange={(e) => setAccount({ ...account, email: e.target.value })} placeholder="you@gmail.com…" type="email" name="email" autoComplete="email" autoCapitalize="none" spellCheck={false} className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" />
+                          </Field>
+                          <Field label="Password, 6+ characters (required)" light>
+                            <input value={account.password} onChange={(e) => setAccount({ ...account, password: e.target.value })} type="password" name="password" autoComplete="new-password" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" />
+                          </Field>
+                        </div>
+                      )}
                       <Field label="Your role (optional)" light><input value={me.role} onChange={(e) => setMe({ ...me, role: e.target.value })} placeholder="e.g. team lead…" autoComplete="off" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" /></Field>
                       <label className="flex items-center gap-3 text-sm font-bold text-cream">
                         hours you can do yourself / week
@@ -346,9 +415,22 @@ function Onboarding() {
 
                 {err && <div className="mt-4 rounded-xl bg-ink/40 px-3 py-2 text-sm text-cream">{err}</div>}
 
+                {made && (
+                  <div className="mt-6">
+                    <RecoveryCodeCard
+                      code={made.code}
+                      title="save your recovery code"
+                      onDone={() => {
+                        addWorkspace(made.ws);
+                        router.push("/admin");
+                      }}
+                    />
+                  </div>
+                )}
+
                 <div className="mt-6">
                   {step === previewStep ? (
-                    <button onClick={finish} className="flex w-full items-center justify-center gap-2 rounded-full bg-mint py-3.5 font-black text-ink transition hover:scale-[1.02]">
+                    <button onClick={finish} disabled={busy || !!made} className="flex w-full items-center justify-center gap-2 rounded-full bg-mint py-3.5 font-black text-ink transition enabled:hover:scale-[1.02] disabled:opacity-70">
                       looks good, let&apos;s go <ArrowRight size={18} />
                     </button>
                   ) : (
