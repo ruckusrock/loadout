@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BarChart3, Bell, BookOpen, FolderKanban, ListChecks, Repeat, Settings2, Users } from "lucide-react";
+import { BarChart3, Bell, BookOpen, FolderKanban, ListChecks, Moon, Repeat, Settings2, Sun, Users } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
+import { useTheme } from "@/lib/theme";
 import { useHydrated, useStore } from "@/lib/store";
 import { Avatar } from "./bits";
 import { DriftBackdrop } from "./DriftBackdrop";
@@ -35,6 +37,7 @@ export function useAIStatus() {
 }
 
 export default function AppShell({ children }: { children: ReactNode }) {
+  const { dark, toggle: toggleTheme } = useTheme();
   const hydrated = useHydrated();
   const ws = useStore((s) => s.workspaces.find((w) => w.id === s.activeId));
   const ai = useAIStatus();
@@ -88,6 +91,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 { label: "Contribution ledger", icon: <BarChart3 size={18} />, run: () => openLeadTab("ledger") },
                 { label: "Workspace setup", icon: <Settings2 size={18} />, run: () => openLeadTab("setup") },
                 { label: "How do I use this?", icon: <BookOpen size={18} />, run: () => window.dispatchEvent(new Event("loadout:help")) },
+                { label: dark ? "Light mode" : "Dark mode", icon: dark ? <Sun size={18} /> : <Moon size={18} />, run: toggleTheme },
               ]}
             />
             <BellButton count={unread.length} onClick={() => setNotesOpen(true)} className="hidden sm:flex" />
@@ -107,6 +111,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 {admin?.name ?? "Lead"} · {ws.config.vocabulary.admin.toLowerCase()}
               </span>
             </span>
+            <div className="hidden md:block">
+              <ThemeToggle dark={dark} onToggle={toggleTheme} />
+            </div>
           </div>
         </div>
       </header>

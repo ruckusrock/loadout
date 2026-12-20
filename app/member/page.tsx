@@ -7,7 +7,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, Check, ListChecks, LogOut, Mail, Repeat, Send, User, X } from "lucide-react";
+import { Bell, Check, ListChecks, LogOut, Mail, Moon, Repeat, Send, Sun, User, X } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { useTheme } from "@/lib/theme";
 import { BellButton, NotificationsPanel, PhoneMenu, useUnread } from "@/components/Inbox";
 import { canSwap, memberNotes, SwapModal, SwapRequests } from "@/components/member/Swaps";
 import { Avatar } from "@/components/bits";
@@ -111,6 +113,7 @@ type MeData = {
 type Task = TeamSnapshot["tasks"][number];
 
 function Dashboard({ username }: { username: string }) {
+  const { dark: memberDark, toggle: memberToggle } = useTheme();
   const [data, setData] = useState<MeData | null>(null);
   const [err, setErr] = useState("");
   const [submitting, setSubmitting] = useState<{
@@ -257,6 +260,7 @@ function Dashboard({ username }: { username: string }) {
                 ...(pending.length || !inTeam ? [{ label: "Join requests", icon: <Mail size={18} />, count: pending.length, run: () => jump("join-requests") }] : []),
                 ...(inTeam ? [{ label: "My tasks", icon: <ListChecks size={18} />, run: () => jump(`team-${data.teams[0].invite.teamId}`) }] : []),
                 { label: "My account", icon: <User size={18} />, run: () => jump("account") },
+                { label: memberDark ? "Light mode" : "Dark mode", icon: memberDark ? <Sun size={18} /> : <Moon size={18} />, run: memberToggle },
                 {
                   label: `Log out @${username}`,
                   icon: <LogOut size={18} />,
@@ -267,6 +271,9 @@ function Dashboard({ username }: { username: string }) {
                 },
               ]}
             />
+            <div className="hidden md:block">
+              <ThemeToggle dark={memberDark} onToggle={memberToggle} />
+            </div>
           </>,
           slot,
         )}
