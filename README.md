@@ -23,16 +23,16 @@ Onboarding asks **Student project team** (quick setup) or **Firm** (full firm pr
 ## Run locally
 ```bash
 npm install
-cp .env.example .env.local   # add your GROQ_API_KEY (optional: without it, offline mode)
+cp .env.example .env.local   # add your GEMINI_API_KEY from Google AI Studio (optional: without it, offline mode)
 # the people directory uses an in-memory store locally; on Vercel it needs Upstash Redis (Storage tab)
 npm run dev
 ```
 
 ## Deploy (public, no login)
-Deploy to Vercel, connect an **Upstash for Redis** database from the project's Storage tab (it adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`), and set `GROQ_API_KEY` in the project's environment variables. The demo buttons on the homepage load fictional data, so judges never need an account.
+Deploy to Vercel, connect an **Upstash for Redis** database from the project's Storage tab (it adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`), and set `GEMINI_API_KEY` (from https://aistudio.google.com/apikey) in the project's environment variables. On Netlify: Project configuration → Environment variables. The demo buttons on the homepage load fictional data, so judges never need an account.
 
 ## How the AI is used
-Runs on **Groq** (`openai/gpt-oss-120b`, strict JSON-schema mode), called only from server routes.
+Runs on **Google AI Studio (Gemini)**: `gemini-2.5-flash`, falling back to `gemini-2.5-flash-lite`, with JSON-schema output. It's called only from server routes, so the key never reaches the browser.
 
 | Feature | Route | What the AI does | Checks applied |
 |---|---|---|---|

@@ -130,3 +130,29 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Keyboard users always see where they are (mouse clicks don't show the ring). */
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.bg-ink :focus-visible,
+:focus-visible.bg-ink {
+  outline-color: var(--color-mint);
+}
+
+/* Big headings never leave one word alone on the last line. */
+.display,
+.display-soft {
+  text-wrap: balance;
+}
+
+/* Taps feel instant on phones. */
+a,
+button,
+input,
+textarea,
+select,
+label {
+  touch-action: manipulation;
+}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useModalKeys } from "./Dialog";
 import { HelpCircle, X } from "lucide-react";
 
 const steps = [
@@ -15,23 +16,25 @@ const steps = [
 /** A help button that is always in the header, so nobody is left guessing what to do next. */
 export function HelpGuide() {
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useModalKeys(open, close);
   return (
     <>
       <button
         onClick={() => setOpen(true)}
         className="flex items-center gap-1 rounded-full border border-cream/60 px-3 py-1 text-[12px] font-bold transition hover:bg-cream hover:text-pink"
       >
-        <HelpCircle size={14} /> <span>How do I use this?</span>
+        <HelpCircle size={14} aria-hidden /> <span>How do I use this?</span>
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-label="How to use Loadout" onClick={() => setOpen(false)}>
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-cream p-6 text-ink shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 grid place-items-center overscroll-contain bg-ink/60 p-4" role="dialog" aria-modal="true" aria-label="How to use Loadout" onClick={() => setOpen(false)}>
+          <div ref={ref} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-cream p-6 text-ink shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="display text-3xl">Quick guide</div>
                 <p className="mt-1 text-sm text-ink/70">About a minute. Works the same for a school team or an office team.</p>
               </div>
-              <button onClick={() => setOpen(false)} aria-label="Close guide" className="rounded-full bg-ink/5 p-2 hover:bg-ink/10"><X size={16} /></button>
+              <button onClick={() => setOpen(false)} aria-label="Close guide" className="rounded-full bg-ink/5 p-2 hover:bg-ink/10"><X size={16} aria-hidden /></button>
             </div>
             <ol className="mt-4 space-y-3">
               {steps.map(([n, t, d]) => (

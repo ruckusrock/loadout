@@ -167,7 +167,7 @@ export function FindPeople({ ws, invites, toast, onInvited }: { ws: Workspace; i
       </p>
       <div className="relative mt-4">
         <Search size={15} className="absolute top-3 left-3 text-ink/35" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="@username or skill" autoCapitalize="none" className="w-full rounded-2xl border border-ink/10 py-2.5 pr-3 pl-9 text-sm outline-none focus:border-pink" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="@username or skill" aria-label="Search people by @username or skill" spellCheck={false} autoCapitalize="none" className="w-full rounded-2xl border border-ink/10 py-2.5 pr-3 pl-9 text-sm outline-none focus:border-pink" />
       </div>
       {err && <p className="mt-3 text-xs font-bold text-pink">{err}</p>}
       <div className="mt-3 max-h-[420px] space-y-2 overflow-auto pr-1">

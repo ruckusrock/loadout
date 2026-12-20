@@ -1,14 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useScroll, useTransform } from "motion/react";
-import { ArrowRight, ArrowUpRight, Building2, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Menu, X, Building2, GraduationCap, Sparkles } from "lucide-react";
 import { FadingBackdrop } from "@/components/FadingBackdrop";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Avatar, SpinBadge, Squiggle, Sticker } from "@/components/bits";
 import { useStore } from "@/lib/store";
+
+const NAV = [
+  ["How it works", "#how"],
+  ["Features", "#features"],
+  ["Firms & teams", "#demo"],
+  ["Why it works", "/evidence"],
+  ["Employees", "/member"],
+] as const;
 
 const line = {
   hidden: { y: "110%" },
@@ -19,6 +27,7 @@ export default function Home() {
   const router = useRouter();
   const hero = useRef<HTMLElement>(null);
   const extras = useRef<HTMLElement>(null);
+  const [menu, setMenu] = useState(false);
   // As the background turns white, the white hero text fades out with it, so it never sits unreadable on white.
   const { scrollYProgress: heroProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
   const heroFade = useTransform(heroProgress, [0.25, 0.7], [1, 0]);
@@ -45,22 +54,37 @@ export default function Home() {
             </span>
           </Link>
           <div className="hidden items-center gap-2 md:flex">
-            {[
-              ["How it works", "#how"],
-              ["Features", "#features"],
-              ["Firms & teams", "#demo"],
-              ["Why it works", "/evidence"],
-              ["Employees", "/member"],
-            ].map(([t, h]) => (
+            {NAV.map(([t, h]) => (
               <a key={t} href={h} className="rounded-full border border-cream/40 px-3.5 py-1.5 text-[12px] font-semibold backdrop-blur-sm transition hover:bg-cream hover:text-pink">
                 {t}
               </a>
             ))}
           </div>
-          <button onClick={toDemo} className="rounded-full border-2 border-cream px-4 py-1.5 text-[12px] font-bold transition hover:bg-cream hover:text-pink">
-            Try the demo
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={toDemo} className="rounded-full border-2 border-cream px-4 py-1.5 text-[12px] font-bold transition hover:bg-cream hover:text-pink">
+              Try the demo
+            </button>
+            {/* phones: the links above are hidden, so offer them in a menu */}
+            <button
+              onClick={() => setMenu((v) => !v)}
+              aria-expanded={menu}
+              aria-controls="phone-menu"
+              aria-label={menu ? "Close menu" : "Open menu"}
+              className="grid h-9 w-9 place-items-center rounded-full border-2 border-cream transition hover:bg-cream hover:text-pink md:hidden"
+            >
+              {menu ? <X size={16} aria-hidden /> : <Menu size={16} aria-hidden />}
+            </button>
+          </div>
         </nav>
+        {menu && (
+          <div id="phone-menu" className="relative z-30 mx-5 mt-3 rounded-3xl bg-cream p-2 text-ink shadow-2xl md:hidden">
+            {NAV.map(([t, h]) => (
+              <a key={t} href={h} onClick={() => setMenu(false)} className="block rounded-2xl px-4 py-3 text-[15px] font-bold hover:bg-pink/10">
+                {t}
+              </a>
+            ))}
+          </div>
+        )}
 
         {/* headline */}
         <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] pb-24 sm:px-8">
