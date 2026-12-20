@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, ArrowUpRight, Menu, X, Building2, GraduationCap, Sparkles } from "lucide-react";
 import { FadingBackdrop } from "@/components/FadingBackdrop";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { HowItWorks } from "@/components/HowItWorks";
 import { MemberAuth } from "@/components/member/MemberAuth";
 import { Avatar, SpinBadge, Squiggle, Sticker } from "@/components/bits";
@@ -17,6 +18,20 @@ const NAV = [
   ["Log in / sign up", "#login"],
 ] as const;
 
+const THEME_KEY = "loadout-home-theme";
+const themeListeners = new Set<() => void>();
+const subscribeTheme = (cb: () => void) => {
+  themeListeners.add(cb);
+  return () => void themeListeners.delete(cb);
+};
+const readTheme = () => {
+  try {
+    return localStorage.getItem(THEME_KEY) === "dark";
+  } catch {
+    return false;
+  }
+};
+
 const line = {
   hidden: { y: "110%" },
   show: (i: number) => ({ y: "0%", transition: { delay: 0.15 + i * 0.12, type: "spring" as const, stiffness: 90, damping: 16 } }),
@@ -24,8 +39,16 @@ const line = {
 
 export default function Home() {
   const hero = useRef<HTMLElement>(null);
-  const extras = useRef<HTMLElement>(null);
   const [menu, setMenu] = useState(false);
+  // Light mode: pink fades to the white grid. Dark mode: pink fades to carbon black. Remembered between visits.
+  const dark = useSyncExternalStore(subscribeTheme, readTheme, () => false);
+  const toggleTheme = () => {
+    try {
+      localStorage.setItem(THEME_KEY, dark ? "light" : "dark");
+    } catch {}
+    themeListeners.forEach((l) => l());
+  };
+  const fg = dark ? "text-cream" : "text-ink";
   // As the background turns white, the white hero text fades out with it, so it never sits unreadable on white.
   const { scrollYProgress: heroProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
   const heroFade = useTransform(heroProgress, [0.25, 0.7], [1, 0]);
@@ -34,7 +57,7 @@ export default function Home() {
   return (
     <main className="overflow-x-clip">
       {/* ───────── HERO ───────── */}
-      <FadingBackdrop hero={hero} extras={extras} />
+      <FadingBackdrop hero={hero} dark={dark} />
       <motion.section ref={hero} style={{ opacity: heroFade }} className="grain relative min-h-[100svh] overflow-hidden pb-[45svh] text-cream">
 
         {/* nav */}
@@ -54,6 +77,7 @@ export default function Home() {
             ))}
           </div>
           <div className="flex items-center gap-2">
+            <ThemeToggle dark={dark} onToggle={toggleTheme} />
             <button onClick={toStart} className="rounded-full border-2 border-cream px-4 py-1.5 text-[12px] font-bold transition hover:bg-cream hover:text-pink">
               Create a team
             </button>
@@ -154,7 +178,7 @@ export default function Home() {
       <section id="start" className="relative px-5 py-40 sm:px-8">
         <div className="relative mx-auto max-w-6xl">
           <p className="text-sm font-bold text-pink">two ways in. pick the one that fits you.</p>
-          <h2 className="display mt-3 text-[clamp(36px,7vw,96px)] text-ink">
+          <h2 className={`display mt-3 text-[clamp(36px,7vw,96px)] ${fg}`}>
             start your <span className="text-pink">team</span>
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -183,7 +207,7 @@ export default function Home() {
                 whileHover={{ rotate: 0, y: -6 }}
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ delay: i * 0.1, type: "spring", stiffness: 100, damping: 15 }}
-                className={`grain relative overflow-hidden rounded-[34px] p-7 ${i === 0 ? "bg-pink text-cream" : "bg-ink text-cream"}`}
+                className={`grain relative overflow-hidden rounded-[34px] p-7 ${i === 0 ? "bg-pink text-cream" : `bg-ink text-cream ${dark ? "border border-white/15" : ""}`}`}
               >
                 <div className="ribs absolute inset-0 opacity-40" />
                 <div className="relative">
@@ -214,8 +238,8 @@ export default function Home() {
           >
             <div className="pt-2">
               <div className="text-[11px] font-bold uppercase tracking-wider text-pink">employee or student?</div>
-              <h3 className="display-soft mt-1 text-3xl text-ink sm:text-4xl">log in or sign up here.</h3>
-              <p className="mt-3 max-w-md text-ink/65">
+              <h3 className={`display-soft mt-1 text-3xl sm:text-4xl ${fg}`}>log in or sign up here.</h3>
+              <p className={`mt-3 max-w-md ${dark ? "text-cream/70" : "text-ink/65"}`}>
                 get your @username, accept join requests from your team, and do your tasks. your lead finds you by your @username.
               </p>
             </div>
@@ -225,10 +249,10 @@ export default function Home() {
       </section>
 
       {/* ───────── HOW IT WORKS ───────── */}
-      <HowItWorks />
+      <HowItWorks dark={dark} />
 
       {/* ───────── FEATURES ───────── */}
-      <section id="features" ref={extras} className="relative px-5 pt-[40svh] pb-40 text-ink sm:px-8">
+      <section id="features" className={`relative px-5 pt-[40svh] pb-40 sm:px-8 ${fg}`}>
         <div className="relative mx-auto max-w-6xl">
           <h2 className="display text-[clamp(40px,7vw,96px)]">
             the <span className="text-pink">extras</span>
@@ -251,19 +275,19 @@ export default function Home() {
                 whileHover={{ rotate: i % 2 ? 2 : -2, y: -4 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05 }}
-                className="rounded-[26px] border border-white/70 bg-white/45 p-5 shadow-[0_10px_40px_rgba(0,90,70,.12)] backdrop-blur-md"
+                className={`rounded-[26px] border p-5 backdrop-blur-md ${dark ? "border-white/15 bg-white/[0.07] shadow-[0_10px_40px_rgba(0,0,0,.35)]" : "border-white/70 bg-white/45 shadow-[0_10px_40px_rgba(0,90,70,.12)]"}`}
               >
                 <div className="text-3xl">{e}</div>
                 <div className="mt-4 text-base font-black">{t}</div>
-                <p className="mt-1 text-sm text-ink/75">{d}</p>
+                <p className={`mt-1 text-sm ${dark ? "text-cream/75" : "text-ink/75"}`}>{d}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="relative px-5 py-24 text-center sm:px-8">
-        <p className="mx-auto max-w-2xl text-lg font-bold text-ink">
+      <section className={`relative px-5 py-24 text-center sm:px-8 ${fg}`}>
+        <p className="mx-auto max-w-2xl text-lg font-bold">
           In one study of 677 engineering students, 85% had hit a team problem in the past year, most often a “slacker teammate”.
         </p>
         <Link href="/evidence" className="mt-3 inline-block text-sm font-bold text-pink underline decoration-2 underline-offset-4">
@@ -271,7 +295,7 @@ export default function Home() {
         </Link>
       </section>
 
-            <footer className="relative px-5 pt-6 pb-12 text-center text-xs text-ink/60 sm:px-8">
+            <footer className={`relative px-5 pt-6 pb-12 text-center text-xs sm:px-8 ${dark ? "text-cream/60" : "text-ink/60"}`}>
         loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
       </footer>
     </main>
