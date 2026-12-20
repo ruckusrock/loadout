@@ -8,6 +8,7 @@ import { Plus, Sparkles, X } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { setPendingSwapCount } from "@/components/Inbox";
 import ProjectView from "@/components/admin/ProjectView";
+import { WorkloadSidebar } from "@/components/admin/WorkloadSidebar";
 import { FindPeople, removeFromTeam, useTeamSync } from "@/components/admin/People";
 import { MyTasks } from "@/components/admin/MyTasks";
 import { HallOfFame, SquadLevel } from "@/components/admin/Fun";
@@ -63,6 +64,7 @@ function Admin() {
   const ws = useStore((s) => s.workspaces.find((w) => w.id === s.activeId))!;
   const [tab, setTab] = useState<Tab>("projects");
   const [projectId, setProjectId] = useState<string | null>(null);
+  const [sideOpen, setSideOpen] = useState(true); // PC workload panel
   const [composer, setComposer] = useState(false);
   const { toast, node } = useToast();
   const { invites, sync, stuck, pendingSwaps } = useTeamSync(ws, toast);
@@ -99,8 +101,9 @@ function Admin() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <main className={`mx-auto max-w-7xl px-4 py-8 sm:px-6 ${sideOpen ? "lg:pr-60" : ""}`}>
       {node}
+      <WorkloadSidebar ws={ws} open={sideOpen} setOpen={setSideOpen} />
       {/* greeting */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
