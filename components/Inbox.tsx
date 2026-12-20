@@ -227,7 +227,7 @@ export function PhoneMenu({ items }: { items: MenuItem[] }) {
                         close();
                         setTimeout(i.run, 60);
                       }}
-                      className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left font-black backdrop-blur-sm ${i.strong ? "bg-pink/15 ring-1 ring-white/60" : "bg-white/35 ring-1 ring-white/60"}`}
+                      className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left font-black ${i.strong ? "menu-fog menu-fog-pink" : "menu-fog"}`}
                     >
                       <span className="text-pink" aria-hidden>
                         {i.icon}
