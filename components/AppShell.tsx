@@ -83,7 +83,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               items={[
                 { label: "Notifications", icon: <Bell size={18} />, count: unread.length, strong: true, run: () => setNotesOpen(true) },
                 { label: "Swap requests", icon: <Repeat size={18} />, count: swapCount, strong: true, run: () => openLeadTab("swaps") },
-                { label: `${ws.config.vocabulary.project}s`, icon: <FolderKanban size={18} />, run: () => openLeadTab("projects") },
+                { label: `${ws.config.vocabulary.project.charAt(0).toUpperCase()}${ws.config.vocabulary.project.slice(1)}s`, icon: <FolderKanban size={18} />, run: () => openLeadTab("projects") },
                 { label: "My tasks", icon: <ListChecks size={18} />, run: () => openLeadTab("mine") },
                 { label: "Team", icon: <Users size={18} />, run: () => openLeadTab("team") },
                 { label: "Contribution ledger", icon: <BarChart3 size={18} />, run: () => openLeadTab("ledger") },
