@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type RefObject } from "react";
-import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { useEffect, useState, type RefObject } from "react";
+import { motion, useMotionTemplate, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import ShaderBg, { type ShaderColors } from "./ShaderBg";
+import { EdgeDecor } from "./EdgeDecor";
 
 // Homepage pink: all pink, no mint blob, so the hero fades pink to white (or carbon) with no aquamarine anywhere.
 const PINK_ONLY: ShaderColors = ["#ff3d96", "#e4137b", "#ff8cc3"];
@@ -12,6 +13,53 @@ const PINK_DARK: ShaderColors = ["#d4106c", "#8f0a4e", "#ff5aa8"];
 
 // The pink gradient's twin: same shader, same grid, but carbon black with a faint pink and mint glow.
 const CARBON: ShaderColors = ["#2a1020", "#0c0a0e", "#12332a"];
+
+/**
+ * A soft pool of colour that follows the mouse: darker in dark mode, lighter in light mode.
+ * Only mouse users get it (not touch screens, not people who asked for less motion).
+ */
+function CursorTint({ dark }: { dark: boolean }) {
+  const still = useReducedMotion();
+  const [on, setOn] = useState(false);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 90, damping: 22, mass: 0.6 });
+  const sy = useSpring(y, { stiffness: 90, damping: 22, mass: 0.6 });
+  const visible = useSpring(0, { stiffness: 60, damping: 20 });
+
+  useEffect(() => {
+    if (still) return;
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setOn(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [still]);
+
+  useEffect(() => {
+    if (!on) return;
+    x.set(window.innerWidth / 2);
+    y.set(window.innerHeight / 2);
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      x.set(e.clientX);
+      y.set(e.clientY);
+      visible.set(1);
+    };
+    const leave = () => visible.set(0);
+    window.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", leave);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
+    };
+  }, [on, x, y, visible]);
+
+  const rgb = dark ? "0 0 0" : "255 255 255";
+  const bg = useMotionTemplate`radial-gradient(520px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.5 : 0.5}) 0%, rgb(${rgb} / 0.18) 45%, transparent 75%)`;
+  if (!on) return null;
+  return <motion.div className="absolute inset-0" style={{ background: bg, opacity: visible }} />;
+}
 
 /**
  * The homepage background. It stays pinned to the screen while the page scrolls over it:
@@ -49,6 +97,8 @@ export function FadingBackdrop({ hero, dark }: { hero: RefObject<HTMLElement | n
       ) : (
         <motion.div style={{ opacity: cover }} className="grid-bg-ink absolute inset-0 bg-cream" />
       )}
+      <EdgeDecor dark={dark} />
+      <CursorTint dark={dark} />
     </div>
   );
 }

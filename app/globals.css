@@ -269,3 +269,16 @@ label {
 @media (prefers-reduced-motion: reduce) {
   .drift { animation: none !important; will-change: auto; }
 }
+
+/* Homepage edge shapes (components/EdgeDecor.tsx): slow bob and turn, transform only. */
+@keyframes edge-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(6px, -22px, 0) rotate(20deg); }
+}
+.edge-float {
+  animation: edge-float 9s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-float { animation: none !important; will-change: auto; }
+}

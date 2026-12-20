@@ -125,7 +125,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9 }}
-            className="mt-7 max-w-md text-[15px] leading-relaxed text-cream/90 sm:text-base"
+            className="mt-7 max-w-md text-[15px] leading-relaxed text-cream/90 sm:text-base lg:max-w-lg lg:text-lg"
           >
             drop in a project. the AI splits it into tasks, matches each one to whoever&apos;s actually got the skills and the free time,
             and taps you on the shoulder before anyone drowns. that&apos;s it. 😌
@@ -178,8 +178,9 @@ export default function Home() {
       <section id="start" className="relative px-5 py-40 sm:px-8">
         <div className="relative mx-auto max-w-6xl">
           <p className="text-sm font-bold text-pink">two ways in. pick the one that fits you.</p>
-          <h2 className={`display mt-3 text-[clamp(36px,7vw,96px)] ${fg}`}>
-            start your <span className="text-pink">team</span>
+          <h2 className={`display mt-3 text-[clamp(36px,7vw,96px)] lg:text-[clamp(72px,8vw,128px)] ${fg}`}>
+            start <span className="text-pink">your</span>{" "}
+            <span className={dark ? "text-white" : "text-white [-webkit-text-stroke:3px_var(--color-ink)] [paint-order:stroke_fill]"}>team</span>
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             {[
@@ -218,7 +219,7 @@ export default function Home() {
                     <Sparkles className="shrink-0 text-mint" />
                   </div>
                   <h3 className="display mt-10 text-[clamp(34px,10vw,60px)] break-words">{d.name}</h3>
-                  <p className="mt-4 max-w-sm text-cream/85">{d.text}</p>
+                  <p className="mt-4 max-w-sm text-cream/85 lg:max-w-md lg:text-lg">{d.text}</p>
                   <div className="mt-6 flex flex-wrap gap-3">
                     <Link href={`/onboarding?type=${d.mode}`} className="rounded-full bg-mint px-5 py-2.5 text-sm font-black text-ink transition hover:scale-105">
                       create this team →
@@ -234,12 +235,12 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mt-10 grid items-start gap-6 md:grid-cols-[1fr_440px]"
+            className="mt-10 grid items-center gap-6 md:grid-cols-[1fr_440px]"
           >
-            <div className="pt-2">
+            <div className="md:pl-8 lg:pl-14">
               <div className="text-[11px] font-bold uppercase tracking-wider text-pink">employee or student?</div>
-              <h3 className={`display-soft mt-1 text-3xl sm:text-4xl ${fg}`}>log in or sign up here.</h3>
-              <p className={`mt-3 max-w-md ${dark ? "text-cream/70" : "text-ink/65"}`}>
+              <h3 className={`display-soft mt-1 text-3xl sm:text-4xl lg:text-5xl ${fg}`}>log in or sign up here.</h3>
+              <p className={`mt-3 max-w-md lg:text-lg ${dark ? "text-cream/70" : "text-ink/65"}`}>
                 get your @username, accept join requests from your team, and do your tasks. your lead finds you by your @username.
               </p>
             </div>
