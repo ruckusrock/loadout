@@ -164,4 +164,5 @@ export interface Workspace {
   swaps: SwapRequest[];
   activity: LogEntry[];
   shareId?: string; // id used in the shared directory once the team invites someone
+  leadAccount?: string; // @username this team is backed up to, so the lead can log back in
 }
