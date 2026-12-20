@@ -192,6 +192,8 @@ export async function logout(key: string, username: string) {
 
 export async function deleteProfile(key: string, username: string) {
   const p = await ownedProfile(key, username);
+  const leadTeams = await db().hgetall<LeadRecord>(leadKey(username));
+  await Promise.all(Object.keys(leadTeams).map((id) => db().hdel(leadKey(username), id)));
   await db().hdel(PROFILES, username);
   if (p.email) await db().hdel(EMAILS, p.email);
 }
@@ -277,7 +279,49 @@ async function ownedTeam(key: string, teamId: string) {
   const owner = await kv.hget<string>(teamKey(teamId), "owner");
   const mine = hashKey(key);
   if (!owner) await kv.hset(teamKey(teamId), "owner", mine);
-  else if (owner !== mine) throw new SocialError("this team is managed from another device", 403);
+  else if (owner !== mine && !(await kv.hget(teamKey(teamId), `co:${mine}`)))
+    throw new SocialError("this team is managed from another device", 403);
+}
+
+/* ───── team lead accounts: back up the lead's workspace so they can log back in ───── */
+
+const leadKey = (u: string) => `lo:lead:${u}`;
+const MAX_WORKSPACE_BYTES = 700_000;
+type LeadRecord = { id: string; name: string; mode: "student" | "firm"; shareId?: string; updatedAt: number; workspace: unknown };
+
+/** Save (or update) a team under the lead's account. The first save also ties the team's invites to the account. */
+export async function saveLeadTeam(key: string, username: string, ws: { id: string; name: string; mode: "student" | "firm"; shareId?: string }) {
+  await ownedProfile(key, username);
+  if (JSON.stringify(ws).length > MAX_WORKSPACE_BYTES) throw new SocialError("this team is too big to back up. try deleting old projects", 413);
+  const kv = db();
+  if (ws.shareId) {
+    await ownedTeam(key, ws.shareId);
+    const acct = await kv.hget<string>(teamKey(ws.shareId), "acct");
+    if (acct && acct !== username) throw new SocialError("this team is saved to another account", 403);
+    if (!acct) await kv.hset(teamKey(ws.shareId), "acct", username);
+  }
+  const record: LeadRecord = { id: ws.id, name: ws.name, mode: ws.mode, shareId: ws.shareId, updatedAt: Date.now(), workspace: ws };
+  await kv.hset(leadKey(username), ws.id, record);
+  return { savedAt: record.updatedAt };
+}
+
+export async function listLeadTeams(key: string, username: string) {
+  await ownedProfile(key, username);
+  const all = Object.values(await db().hgetall<LeadRecord>(leadKey(username)));
+  return { teams: all.map(({ id, name, mode, updatedAt }) => ({ id, name, mode, updatedAt })).sort((a, b) => b.updatedAt - a.updatedAt) };
+}
+
+/** Hand a saved team back to a (new) device and let that device manage its invites again. */
+export async function restoreLeadTeam(key: string, username: string, id: string) {
+  await ownedProfile(key, username);
+  const kv = db();
+  const rec = await kv.hget<LeadRecord>(leadKey(username), id);
+  if (!rec) throw new SocialError("couldn't find that saved team", 404);
+  if (rec.shareId) {
+    const acct = await kv.hget<string>(teamKey(rec.shareId), "acct");
+    if (acct === username) await kv.hset(teamKey(rec.shareId), `co:${hashKey(key)}`, true);
+  }
+  return { workspace: rec.workspace };
 }
 
 export async function createInvite(key: string, input: Omit<Invite, "id" | "status" | "createdAt" | "respondedAt">) {

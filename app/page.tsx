@@ -205,6 +205,9 @@ export default function Home() {
                     <Link href={`/onboarding?type=${d.mode}`} className="rounded-full bg-mint px-5 py-2.5 text-sm font-black text-ink transition hover:scale-105">
                       create this team →
                     </Link>
+                    <a href="#login" className="rounded-full border-2 border-cream/70 px-5 py-2.5 text-sm font-bold transition hover:bg-cream/15">
+                      already have a team? log in
+                    </a>
                   </div>
                 </div>
               </motion.div>
@@ -219,10 +222,10 @@ export default function Home() {
             className="mt-10 grid items-center gap-6 md:grid-cols-[1fr_440px]"
           >
             <div className="md:pl-8 lg:pl-14">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-pink">employee or student?</div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-pink">employee, student or team lead?</div>
               <h3 className={`display-soft mt-1 text-3xl sm:text-4xl lg:text-5xl ${fg}`}>log in or sign up here.</h3>
               <p className={`mt-3 max-w-md lg:text-lg ${dark ? "text-cream/70" : "text-ink/65"}`}>
-                get your @username, accept join requests from your team, and do your tasks. your lead finds you by your @username.
+                get your @username, accept join requests from your team, and do your tasks. team leads: log in here to get back to your team portal.
               </p>
             </div>
             <MemberAuth />
