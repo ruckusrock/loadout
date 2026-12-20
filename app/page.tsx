@@ -161,7 +161,7 @@ export default function Home() {
           <p className="text-sm font-bold text-pink">two ways in. pick the one that fits you.</p>
           <h2 className={`display mt-3 text-[clamp(36px,7vw,96px)] lg:text-[clamp(72px,8vw,128px)] ${fg}`}>
             start <span className="text-pink">your</span>{" "}
-            <span className={dark ? "text-white" : "text-white [-webkit-text-stroke:3px_var(--color-ink)] [paint-order:stroke_fill]"}>team</span>
+            <span className={dark ? "text-white" : "text-ink"}>team</span>
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             {[
