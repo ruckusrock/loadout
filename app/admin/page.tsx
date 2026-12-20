@@ -104,8 +104,8 @@ function Admin() {
   return (
     <main className={`mx-auto max-w-7xl px-4 pt-8 pb-32 sm:px-6 sm:pb-8 ${sideOpen ? "lg:pr-60" : ""}`}>
       {node}
-      {/* phones: soft pink and mint glow behind the cards, so the glass tab bar and menu have colour to pick up */}
-      <div aria-hidden className="phone-glow pointer-events-none fixed inset-0 -z-10 sm:hidden" />
+      {/* soft pink and mint glow behind the cards, so the glass (tab bar, menu, cards) has colour to pick up */}
+      <div aria-hidden className="phone-glow pointer-events-none fixed inset-0 -z-10" />
       <WorkloadSidebar ws={ws} open={sideOpen} setOpen={setSideOpen} />
       {/* greeting */}
       <div className="flex flex-wrap items-end justify-between gap-4">
