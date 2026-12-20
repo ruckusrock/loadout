@@ -1,5 +1,6 @@
 "use client";
 
+import { Stars } from "@/components/SkillPicker";
 import { ask } from "@/components/Dialog";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -257,8 +258,8 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
           <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-ink/55">
             <span>{owner ? owner.name : "unassigned"}</span>·<span>{task.estimateHours}h</span>·<span>due day {task.dueInDays}</span>
             {task.requiredSkills.map((s) => (
-              <span key={s.name} className="rounded-full bg-ink/6 px-1.5">
-                {s.name} {s.level}
+              <span key={s.name} className="inline-flex items-center gap-1 rounded-full bg-ink/6 px-1.5">
+                {s.name} <Stars level={s.level} size={9} />
               </span>
             ))}
           </div>

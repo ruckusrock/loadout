@@ -177,3 +177,8 @@ label {
     inset 0 -2px 4px rgb(168 11 88 / 0.35),
     0 4px 12px -2px rgb(228 19 123 / 0.45);
 }
+/* Chromium only (switched on in PhoneTabs): the glass also bends what's behind it, like a lens */
+.glass-refract {
+  -webkit-backdrop-filter: url(#liquid-refract) blur(14px) saturate(190%);
+  backdrop-filter: url(#liquid-refract) blur(14px) saturate(190%);
+}

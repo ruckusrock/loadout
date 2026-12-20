@@ -6,21 +6,24 @@ import { Search, UserPlus } from "lucide-react";
 import { Avatar } from "@/components/bits";
 import { useStore } from "@/lib/store";
 import { social, SocialFail } from "@/lib/social/client";
-import type { Invite, PublicProfile, RemoteSubmission, TeamSnapshot } from "@/lib/social/types";
+import type { Invite, PeerSwap, PublicProfile, RemoteSubmission, TeamSnapshot } from "@/lib/social/types";
 import { memberIdFor } from "@/lib/social/types";
-import type { Member, Workspace } from "@/lib/types";
+import type { Member, SwapRequest, Workspace } from "@/lib/types";
+import { horizonWeeks } from "@/lib/engine";
 import type { Stuck } from "@/lib/useful";
 
 // Firm side of the directory: find people by @username, invite them, and keep the team in sync
 // with the employees' own devices (who joined, what they submitted).
 
-type SyncResult = { invites: Invite[]; submissions: RemoteSubmission[]; profiles: PublicProfile[]; stuck?: Stuck[] };
+type SyncResult = { invites: Invite[]; submissions: RemoteSubmission[]; profiles: PublicProfile[]; stuck?: Stuck[]; swaps?: PeerSwap[] };
 
 function snapshotOf(ws: Workspace): TeamSnapshot {
   return {
     name: ws.name,
     mode: ws.mode,
-    members: ws.members.map((m) => ({ id: m.id, name: m.name, emoji: m.emoji, role: m.role, username: m.username })),
+    members: ws.members.map((m) => ({ id: m.id, name: m.name, emoji: m.emoji, role: m.role, username: m.username, hoursPerWeek: m.hoursPerWeek })),
+    weeks: Math.round(horizonWeeks(ws) * 10) / 10,
+    limit: ws.config.overloadThreshold || 100,
     projects: ws.projects.map((p) => ({ id: p.id, title: p.title, createdAt: p.createdAt })),
     // only tasks the lead has approved and sent out
     tasks: ws.tasks
@@ -56,8 +59,31 @@ const memberFrom = (p: PublicProfile): Member => ({
 });
 
 /** Polls the directory while the admin portal is open. */
+/** What the lead is told about a swap teammates sorted out themselves. */
+export function swapLine(w: PeerSwap) {
+  const what = w.backTitle ? `“${w.taskTitle}” ↔ “${w.backTitle}”` : `“${w.taskTitle}”`;
+  if (w.status === "accepted")
+    return `🔁 ${w.fromName} and ${w.toName} swapped ${what}${w.backTitle ? "" : ` (${w.toName} took it)`}${w.overload ? `. heads up: ${w.overload}` : ""}`;
+  return `🔁 ${w.toName} said no to ${w.fromName}'s swap for ${what}`;
+}
+
+const asLocal = (w: PeerSwap): SwapRequest => ({
+  id: w.id,
+  taskId: w.taskId,
+  fromId: memberIdFor(w.fromUsername),
+  toId: memberIdFor(w.toUsername),
+  backTaskId: w.backTaskId,
+  reason: w.reason,
+  status: w.status === "accepted" ? "done" : w.status === "declined" ? "declined" : w.status === "cancelled" ? "cancelled" : "pending",
+  peer: true,
+  overload: w.overload,
+  createdAt: w.createdAt,
+  respondedAt: w.respondedAt,
+});
+
 export function useTeamSync(ws: Workspace, toast: (s: string) => void) {
   const [invites, setInvites] = useState<Invite[]>([]);
+  const [pendingSwaps, setPendingSwaps] = useState<SwapRequest[]>([]);
   const [stuck, setStuck] = useState<Stuck[]>([]);
   const seenStuck = useRef(new Set<string>());
   const lastSnap = useRef("");
@@ -70,7 +96,8 @@ export function useTeamSync(ws: Workspace, toast: (s: string) => void) {
     const key = JSON.stringify({ ...snap, updatedAt: 0 });
     const changed = key !== lastSnap.current;
     try {
-      const r = await social<SyncResult>("team", { teamId: w.shareId, ...(changed ? { snapshot: snap } : {}) });
+      const appliedSwaps = w.swaps.filter((x) => x.peer && x.status === "done").map((x) => x.id);
+      const r = await social<SyncResult>("team", { teamId: w.shareId, appliedSwaps, ...(changed ? { snapshot: snap } : {}) });
       if (changed) lastSnap.current = key;
       setInvites(r.invites);
       setStuck(r.stuck ?? []);
@@ -87,6 +114,16 @@ export function useTeamSync(ws: Workspace, toast: (s: string) => void) {
           state.upsertMember(memberFrom(p));
           state.log(`@${p.username} accepted the invite and joined`);
           toast(`@${p.username} joined the team 🎉`);
+        }
+      }
+      // swaps are settled between teammates; the lead just finds out
+      setPendingSwaps((r.swaps ?? []).filter((x) => x.status === "pending").map(asLocal));
+      for (const x of r.swaps ?? []) {
+        if (x.status !== "accepted" && x.status !== "declined") continue;
+        const fresh = useStore.getState().ws();
+        if (fresh && !fresh.swaps.some((y) => y.id === x.id)) {
+          state.applyPeerSwap(asLocal(x), swapLine(x));
+          if (x.status === "accepted") toast(`🔁 ${x.fromName} and ${x.toName} swapped a task`);
         }
       }
       for (const s of r.submissions) {
@@ -110,7 +147,7 @@ export function useTeamSync(ws: Workspace, toast: (s: string) => void) {
     };
   }, [sync, ws.shareId, ws.tasks, ws.members.length]);
 
-  return { invites, sync, stuck };
+  return { invites, sync, stuck, pendingSwaps };
 }
 
 export function FindPeople({ ws, invites, toast, onInvited }: { ws: Workspace; invites: Invite[]; toast: (s: string) => void; onInvited: () => void }) {
