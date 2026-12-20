@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { compare, sources, userTests } from "@/lib/evidence";
+import { DriftBackdrop } from "@/components/DriftBackdrop";
 
 export const metadata = { title: "Why Loadout: the problem, the evidence, the tests" };
 
@@ -26,7 +27,8 @@ const h2 = "display text-3xl sm:text-4xl";
 
 export default function Evidence() {
   return (
-    <main className="min-h-screen bg-cream text-ink">
+    <main className="relative min-h-screen text-ink">
+      <DriftBackdrop />
       <header className="bg-pink px-5 py-4 text-cream sm:px-8">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link href="/" className="text-sm font-black underline underline-offset-4">← back to Loadout</Link>

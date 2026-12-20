@@ -224,3 +224,31 @@ label {
 .menu-fog-pink {
   background: linear-gradient(160deg, rgb(255 224 239 / 0.82), rgb(255 190 222 / 0.6));
 }
+
+/* Slow drifting colour blobs behind non-work pages (see components/DriftBackdrop.tsx).
+   Only transform is animated, so it stays on the GPU and is cheap on phones. */
+@keyframes drift-a {
+  0%, 100% { transform: translate3d(-8%, -6%, 0) scale(1); }
+  50% { transform: translate3d(10%, 8%, 0) scale(1.15); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate3d(8%, 6%, 0) scale(1.1); }
+  50% { transform: translate3d(-10%, -8%, 0) scale(0.95); }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate3d(0, 8%, 0) scale(1); }
+  50% { transform: translate3d(-8%, -10%, 0) scale(1.2); }
+}
+.drift {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.drift-a { animation-name: drift-a; animation-duration: 22s; }
+.drift-b { animation-name: drift-b; animation-duration: 28s; }
+.drift-c { animation-name: drift-c; animation-duration: 25s; }
+@media (prefers-reduced-motion: reduce) {
+  .drift { animation: none !important; will-change: auto; }
+}
