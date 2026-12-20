@@ -59,7 +59,7 @@ function CursorTint({ dark }: { dark: boolean }) {
   const radius = dark ? 300 : 720;
   // Dark mode: a light bubble, dimmer than the light mode one, so it reads as a soft sheen on carbon.
   const rgb = "255 255 255";
-  const bg = useMotionTemplate`radial-gradient(${radius}px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.22 : 0.8}) 0%, rgb(${rgb} / ${dark ? 0.1 : 0.4}) 40%, transparent 72%)`;
+  const bg = useMotionTemplate`radial-gradient(${radius}px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.32 : 0.8}) 0%, rgb(${rgb} / ${dark ? 0.15 : 0.4}) 40%, transparent 72%)`;
   if (!on) return null;
   return <motion.div className="absolute inset-0" style={{ background: bg, opacity: visible }} />;
 }
