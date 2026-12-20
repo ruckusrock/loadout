@@ -127,7 +127,7 @@ export function Pill({ children, active = false, onClick, className = "" }: { ch
     <button
       onClick={onClick}
       className={`rounded-full border px-3.5 py-1.5 text-[12px] font-semibold tracking-tight transition ${
-        active ? "border-ink bg-ink text-cream" : "border-current/30 hover:border-current"
+        active ? "border-ink bg-ink text-cream pill-glass-active" : "border-current/30 hover:border-current pill-glass"
       } ${className}`}
     >
       {children}
