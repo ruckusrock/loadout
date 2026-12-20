@@ -8,12 +8,25 @@ import { useReducedMotion } from "motion/react";
 const Canvas = dynamic(() => import("@shadergradient/react").then((m) => m.ShaderGradientCanvas), { ssr: false });
 const Gradient = dynamic(() => import("@shadergradient/react").then((m) => m.ShaderGradient), { ssr: false });
 
-export default function ShaderBg({ calm = false, className = "" }: { calm?: boolean; className?: string }) {
+export type ShaderColors = [string, string, string];
+const PINK: ShaderColors = ["#ff3d96", "#e4137b", "#7ff5cf"];
+
+export default function ShaderBg({
+  calm = false,
+  className = "",
+  colors = PINK,
+  fallback = "blob-bg",
+}: {
+  calm?: boolean;
+  className?: string;
+  colors?: ShaderColors;
+  fallback?: string;
+}) {
   const still = useReducedMotion();
 
   return (
     <div className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden>
-      <div className="blob-bg absolute inset-0" />
+      <div className={`${fallback} absolute inset-0`} />
       <Canvas style={{ position: "absolute", inset: 0 }} pixelDensity={1} fov={45} pointerEvents="none" lazyLoad>
         <Gradient
           control="props"
@@ -30,9 +43,9 @@ export default function ShaderBg({ calm = false, className = "" }: { calm?: bool
           rotationX={0}
           rotationY={10}
           rotationZ={50}
-          color1="#ff3d96"
-          color2="#e4137b"
-          color3="#7ff5cf"
+          color1={colors[0]}
+          color2={colors[1]}
+          color3={colors[2]}
           reflection={0.1}
           cAzimuthAngle={180}
           cPolarAngle={80}

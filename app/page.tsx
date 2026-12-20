@@ -242,7 +242,7 @@ export default function Home() {
       <HowItWorks />
 
       {/* ───────── FEATURES ───────── */}
-      <section id="features" ref={extras} className="relative px-5 pt-[40svh] pb-40 text-ink sm:px-8">
+      <section id="features" ref={extras} className="relative px-5 pt-[40svh] pb-40 text-cream sm:px-8">
         <div className="relative mx-auto max-w-6xl">
           <h2 className="display text-[clamp(40px,7vw,96px)]">
             the <span className="text-pink">extras</span>
@@ -265,19 +265,19 @@ export default function Home() {
                 whileHover={{ rotate: i % 2 ? 2 : -2, y: -4 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05 }}
-                className="rounded-[26px] border border-white/70 bg-white/45 p-5 shadow-[0_10px_40px_rgba(0,90,70,.12)] backdrop-blur-md"
+                className="rounded-[26px] border border-white/15 bg-white/[0.07] p-5 shadow-[0_10px_40px_rgba(0,0,0,.35)] backdrop-blur-md"
               >
                 <div className="text-3xl">{e}</div>
                 <div className="mt-4 text-base font-black">{t}</div>
-                <p className="mt-1 text-sm text-ink/75">{d}</p>
+                <p className="mt-1 text-sm text-cream/75">{d}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="relative px-5 py-24 text-center sm:px-8">
-        <p className="mx-auto max-w-2xl text-lg font-bold text-ink">
+      <section className="relative px-5 py-24 text-center text-cream sm:px-8">
+        <p className="mx-auto max-w-2xl text-lg font-bold text-cream">
           In one study of 677 engineering students, 85% had hit a team problem in the past year, most often a “slacker teammate”.
         </p>
         <Link href="/evidence" className="mt-3 inline-block text-sm font-bold text-pink underline decoration-2 underline-offset-4">
@@ -285,7 +285,7 @@ export default function Home() {
         </Link>
       </section>
 
-            <footer className="relative px-5 pt-6 pb-12 text-center text-xs text-ink/60 sm:px-8">
+            <footer className="relative px-5 pt-6 pb-12 text-center text-xs text-cream/60 sm:px-8">
         loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · every person, team and firm in the demo is made up · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
       </footer>
     </main>
