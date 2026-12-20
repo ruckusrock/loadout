@@ -58,8 +58,10 @@ function CursorTint({ dark }: { dark: boolean }) {
   // Dark mode gets a much tighter pool (300 px); light mode keeps its 720 px pool.
   const radius = dark ? 300 : 720;
   // Dark mode: a light bubble, dimmer than the light mode one, so it reads as a soft sheen on carbon.
-  const rgb = "255 255 255";
-  const bg = useMotionTemplate`radial-gradient(${radius}px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.32 : 0.8}) 0%, rgb(${rgb} / ${dark ? 0.15 : 0.4}) 40%, transparent 72%)`;
+  // Light mode: a soft ink-tinted bubble, slightly darker than the page, so it reads as a shadow pool.
+  // Dark mode: a dimmer white bubble.
+  const rgb = dark ? "255 255 255" : "30 20 28";
+  const bg = useMotionTemplate`radial-gradient(${radius}px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.32 : 0.14}) 0%, rgb(${rgb} / ${dark ? 0.15 : 0.06}) 40%, transparent 72%)`;
   if (!on) return null;
   return <motion.div className="absolute inset-0" style={{ background: bg, opacity: visible }} />;
 }
