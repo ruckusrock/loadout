@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
+import { useTheme } from "@/lib/theme";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, ArrowUpRight, Menu, X, Building2, GraduationCap, Sparkles } from "lucide-react";
 import { FadingBackdrop } from "@/components/FadingBackdrop";
@@ -18,20 +19,6 @@ const NAV = [
   ["Log in / sign up", "#login"],
 ] as const;
 
-const THEME_KEY = "loadout-home-theme";
-const themeListeners = new Set<() => void>();
-const subscribeTheme = (cb: () => void) => {
-  themeListeners.add(cb);
-  return () => void themeListeners.delete(cb);
-};
-const readTheme = () => {
-  try {
-    return localStorage.getItem(THEME_KEY) === "dark";
-  } catch {
-    return false;
-  }
-};
-
 const line = {
   hidden: { y: "110%" },
   show: (i: number) => ({ y: "0%", transition: { delay: 0.15 + i * 0.12, type: "spring" as const, stiffness: 90, damping: 16 } }),
@@ -41,13 +28,7 @@ export default function Home() {
   const hero = useRef<HTMLElement>(null);
   const [menu, setMenu] = useState(false);
   // Light mode: pink fades to the white grid. Dark mode: pink fades to carbon black. Remembered between visits.
-  const dark = useSyncExternalStore(subscribeTheme, readTheme, () => false);
-  const toggleTheme = () => {
-    try {
-      localStorage.setItem(THEME_KEY, dark ? "light" : "dark");
-    } catch {}
-    themeListeners.forEach((l) => l());
-  };
+  const { dark, toggle: toggleTheme } = useTheme();
   const fg = dark ? "text-cream" : "text-ink";
   // As the background turns white, the white hero text fades out with it, so it never sits unreadable on white.
   const { scrollYProgress: heroProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
@@ -55,7 +36,7 @@ export default function Home() {
   const toStart = () => document.getElementById("start")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <main className="overflow-x-clip">
+    <main data-home className="overflow-x-clip">
       {/* ───────── HERO ───────── */}
       <FadingBackdrop hero={hero} dark={dark} />
       <motion.section ref={hero} style={{ opacity: heroFade }} className="grain relative min-h-[100svh] overflow-hidden pb-[45svh] text-cream">

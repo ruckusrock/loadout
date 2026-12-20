@@ -56,7 +56,7 @@ function CursorTint({ dark }: { dark: boolean }) {
   }, [on, x, y, visible]);
 
   const rgb = dark ? "0 0 0" : "255 255 255";
-  const bg = useMotionTemplate`radial-gradient(520px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.5 : 0.5}) 0%, rgb(${rgb} / 0.18) 45%, transparent 75%)`;
+  const bg = useMotionTemplate`radial-gradient(720px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.85 : 0.8}) 0%, rgb(${rgb} / 0.4) 40%, transparent 72%)`;
   if (!on) return null;
   return <motion.div className="absolute inset-0" style={{ background: bg, opacity: visible }} />;
 }
