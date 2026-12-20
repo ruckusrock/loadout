@@ -61,7 +61,7 @@ function CursorTint({ dark }: { dark: boolean }) {
   // Light mode: a soft black bubble, slightly dark on the cream page.
   // Dark mode: a dimmer white bubble.
   const rgb = dark ? "255 255 255" : "0 0 0";
-  const bg = useMotionTemplate`radial-gradient(${radius}px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.32 : 0.16}) 0%, rgb(${rgb} / ${dark ? 0.15 : 0.07}) 40%, transparent 72%)`;
+  const bg = useMotionTemplate`radial-gradient(${radius}px circle at ${sx}px ${sy}px, rgb(${rgb} / ${dark ? 0.32 : 0.38}) 0%, rgb(${rgb} / ${dark ? 0.15 : 0.18}) 40%, transparent 72%)`;
   if (!on) return null;
   return <motion.div className="absolute inset-0" style={{ background: bg, opacity: visible }} />;
 }
