@@ -108,8 +108,8 @@ export function Standup({ ws, stuck, toast }: { ws: Workspace; stuck: Stuck[]; t
         {res && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
             <p className="text-lg font-black">{res.data.headline}</p>
-            <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_300px]">
-              <div className="grid gap-2 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {res.data.people.map((p) => {
                   const m = ws.members.find((x) => x.name === p.name);
                   const [label, cls] = LOOK[p.status] ?? LOOK.on_track;
