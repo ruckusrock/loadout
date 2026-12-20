@@ -10,7 +10,9 @@ const MODELS = [
 ].filter((m, i, all) => all.indexOf(m) === i);
 
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
-export const aiKey = () => process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+// Trim spaces, line breaks and wrapping quotes that sneak in when a key is pasted into a dashboard.
+export const aiKey = () =>
+  (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "").trim().replace(/^["']+|["']+$/g, "").trim();
 
 export class AIUnavailable extends Error {}
 
@@ -115,8 +117,10 @@ export async function askAI<S extends z.ZodType>(opts: {
         lastProblem = "AI didn't answer in time";
         break;
       }
-      if (status === 401 || status === 403) throw new AIUnavailable("AI key missing or invalid");
-      if (status === 400 && /api key/i.test(json.error?.message ?? "")) throw new AIUnavailable("AI key missing or invalid");
+      if (status === 401 || status === 403 || (status === 400 && /api key/i.test(json.error?.message ?? ""))) {
+        console.error(`Gemini rejected the key on ${model}:`, status, json.error?.status, json.error?.message);
+        throw new AIUnavailable("AI key missing or invalid");
+      }
       if (status === 400 && useSchema) {
         console.error(`Gemini refused the schema on ${model}:`, json.error?.message);
         useSchema = false;

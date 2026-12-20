@@ -3,6 +3,7 @@
 
 import type { BreakdownOut, IntegrateOut, ReviewOut, SetupOut } from "./schemas";
 import type { Workspace } from "../types";
+import { isLeadStep, LEAD_STEP_NOTE } from "./checks";
 
 const has = (lib: string[], ...names: string[]) =>
   names.map((n) => lib.find((s) => s.toLowerCase().includes(n.toLowerCase()))).filter(Boolean) as string[];
@@ -93,6 +94,7 @@ export function offlineReview(dod: string[], content: string, link: string): Rev
   const text = `${content} ${link}`.toLowerCase();
   const words = (s: string) => s.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
   const checklist = dod.map((item) => {
+    if (isLeadStep(item)) return { item, met: true, note: LEAD_STEP_NOTE };
     const hit = words(item).some((w) => text.includes(w));
     return { item, met: hit, note: hit ? "mentioned" : "not mentioned in your note" };
   });

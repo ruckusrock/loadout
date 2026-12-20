@@ -94,9 +94,15 @@ export function checkBreakdown(o: BreakdownOut, skillLibrary: string[], phases: 
   return { data: { ...o, tasks }, checks };
 }
 
+/** A done-item the lead does (e.g. "Reviewed by the lead"), not something the member can show in their note. */
+export const isLeadStep = (item: string) =>
+  /\b(lead|manager|teacher)\b/i.test(item) && /\b(review|approv|sign|check)/i.test(item);
+export const LEAD_STEP_NOTE = "your lead checks this after you hand in";
+
 export function checkReview(o: ReviewOut, dod: string[]) {
   const checks: string[] = [];
   const checklist = dod.map((item, i) => {
+    if (isLeadStep(item)) return { item, met: true, note: LEAD_STEP_NOTE };
     const hit =
       o.checklist.find((c) => norm(c.item) === norm(item)) ??
       o.checklist.find((c) => norm(c.item).includes(norm(item).slice(0, 12))) ??
@@ -108,6 +114,12 @@ export function checkReview(o: ReviewOut, dod: string[]) {
     return { item, met: !!hit.met, note: hit.note };
   });
   let verdict = o.verdict;
+  // If the AI only held back because of a lead-side step, the member's part is done.
+  const aiUnmet = o.checklist.filter((c) => !c.met);
+  if (verdict === "needs_work" && checklist.every((c) => c.met) && aiUnmet.length > 0 && aiUnmet.every((c) => isLeadStep(c.item))) {
+    checks.push("AI only flagged the lead's own review step: verdict changed to ready");
+    verdict = "ready";
+  }
   if (verdict === "ready" && checklist.some((c) => !c.met)) {
     checks.push("AI said ready but a checklist item is unmet: verdict changed to needs work");
     verdict = "needs_work";
