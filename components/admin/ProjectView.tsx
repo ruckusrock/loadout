@@ -6,7 +6,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, ChevronDown, Layers, RefreshCw, Sparkles, Undo2, Wand2 } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { loadIfAssigned, progress, projectRisk, uid } from "@/lib/engine";
+import { loadIfAssigned, loadPercent, progress, projectRisk, uid } from "@/lib/engine";
 import { callAI } from "@/lib/ai/client";
 import { offlineBreakdown, offlineIntegrate } from "@/lib/ai/offline";
 import type { BreakdownOut, IntegrateOut } from "@/lib/ai/schemas";
@@ -303,6 +303,10 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                     const m = ws.members.find((x) => x.id === s.memberId);
                     if (!m) return null;
                     const active = task.assigneeId === m.id;
+                    // live numbers: the saved split-time figure goes stale once tasks move
+                    const nowPct = loadPercent(ws, m.id);
+                    const ifPct = loadIfAssigned(ws, m.id, task);
+                    const reasons = s.reasons.filter((r) => !/load$/.test(r));
                     return (
                       <button
                         key={s.memberId}
@@ -321,12 +325,25 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                           <span className="ml-auto text-xs font-bold text-ink/50">{s.score}/100</span>
                         </div>
                         <div className="mt-1.5 flex flex-wrap gap-x-2 text-[11px] text-ink/60">
-                          {s.reasons.map((r) => (
+                          {reasons.map((r) => (
                             <span key={r}>· {r}</span>
                           ))}
+                          <span>
+                            · {active ? `at ${nowPct}% load with this task` : ifPct > limit ? `⚠ now ${nowPct}% → ${ifPct}% if they take it` : `now ${nowPct}% → ${ifPct}% if they take it`}
+                          </span>
                         </div>
                         <div className="mt-2">
-                          <LoadBar pct={active ? loadIfAssigned(ws, m.id, task) : s.loadAfter} threshold={limit} slim />
+                          {/* solid = their real load right now; faded tail = what taking this task would add */}
+                          <div className="relative">
+                            {!active && ifPct > nowPct && (
+                              <div className="opacity-40">
+                                <LoadBar pct={ifPct} threshold={limit} slim />
+                              </div>
+                            )}
+                            <div className={!active && ifPct > nowPct ? "absolute inset-0" : ""}>
+                              <LoadBar pct={nowPct} threshold={limit} slim />
+                            </div>
+                          </div>
                         </div>
                       </button>
                     );
