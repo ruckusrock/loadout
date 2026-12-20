@@ -4,9 +4,10 @@ import { z } from "zod/v4";
 // Server-only: the API key never reaches the browser.
 // In-product AI runs on Google AI Studio (Gemini) through its REST API, so no extra package is needed.
 // If the main model is busy or rate-limited, we try the lighter one before going offline.
-const MODELS = [
-  process.env.GEMINI_MODEL || "gemini-2.5-flash",
-  process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash-lite",
+// Gemini 2.5 models only serve keys that used them before, so new AI Studio keys get a 404 there.
+export const MODELS = [
+  process.env.GEMINI_MODEL || "gemini-3.8-flash",
+  process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite",
 ].filter((m, i, all) => all.indexOf(m) === i);
 
 const API = "https://generativelanguage.googleapis.com/v1beta/models";

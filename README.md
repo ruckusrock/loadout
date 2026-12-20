@@ -32,7 +32,7 @@ npm run dev
 Deploy to Vercel, connect an **Upstash for Redis** database from the project's Storage tab (it adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`), and set `GEMINI_API_KEY` (from https://aistudio.google.com/apikey) in the project's environment variables. On Netlify: Project configuration → Environment variables. The demo buttons on the homepage load fictional data, so judges never need an account.
 
 ## How the AI is used
-Runs on **Google AI Studio (Gemini)**: `gemini-2.5-flash`, falling back to `gemini-2.5-flash-lite`, with JSON-schema output. It's called only from server routes, so the key never reaches the browser.
+Runs on **Google AI Studio (Gemini)**: `gemini-3.8-flash`, falling back to `gemini-3.5-flash-lite`, with JSON-schema output. It's called only from server routes, so the key never reaches the browser.
 
 | Feature | Route | What the AI does | Checks applied |
 |---|---|---|---|

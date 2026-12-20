@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { aiKey } from "@/lib/ai/server";
+import { aiKey, MODELS } from "@/lib/ai/server";
 
 // Lets the UI show whether live AI is on, without revealing anything about the key.
 // /api/ai/status?check=1 also asks Google whether it accepts the key (a free model-list call),
@@ -16,8 +16,20 @@ export async function GET(req: Request) {
       signal: AbortSignal.timeout(10_000),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: { message?: string; status?: string } };
+    // Also confirm this key can reach each model the app will call (a 404 means it can't).
+    const models: Record<string, string> = {};
+    if (res.ok) {
+      for (const m of MODELS) {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}`, {
+          headers: { "x-goog-api-key": key },
+          signal: AbortSignal.timeout(10_000),
+        }).catch(() => null);
+        models[m] = r ? (r.ok ? "ok" : `${r.status}`) : "no answer";
+      }
+    }
     return Response.json({
       ai,
+      models,
       keyAccepted: res.ok,
       keyLooksLikeAnAIStudioKey: looksRight,
       google: res.ok ? "ok" : `${res.status} ${json.error?.status ?? ""}: ${json.error?.message ?? "no message"}`.slice(0, 300),
