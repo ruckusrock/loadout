@@ -215,6 +215,8 @@ label {
 }
 .menu-fog-pink {
   background: linear-gradient(160deg, rgb(255 224 239 / 0.82), rgb(255 190 222 / 0.6));
+}
+
 /* Slow drifting colour blobs behind non-work pages (see components/DriftBackdrop.tsx).
    Only transform is animated, so it stays on the GPU and is cheap on phones. */
 @keyframes drift-a {
