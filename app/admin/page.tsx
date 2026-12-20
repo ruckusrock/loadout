@@ -9,6 +9,7 @@ import AppShell from "@/components/AppShell";
 import { setPendingSwapCount } from "@/components/Inbox";
 import ProjectView from "@/components/admin/ProjectView";
 import { PhoneTabs } from "@/components/admin/PhoneTabs";
+import { WorkloadSidebar } from "@/components/admin/WorkloadSidebar";
 import { FindPeople, removeFromTeam, useTeamSync } from "@/components/admin/People";
 import { MyTasks } from "@/components/admin/MyTasks";
 import { HallOfFame, SquadLevel } from "@/components/admin/Fun";
@@ -64,6 +65,7 @@ function Admin() {
   const ws = useStore((s) => s.workspaces.find((w) => w.id === s.activeId))!;
   const [tab, setTab] = useState<Tab>("projects");
   const [projectId, setProjectId] = useState<string | null>(null);
+  const [sideOpen, setSideOpen] = useState(true); // PC workload panel
   const [composer, setComposer] = useState(false);
   const { toast, node } = useToast();
   const { invites, sync, stuck, pendingSwaps } = useTeamSync(ws, toast);
@@ -100,10 +102,11 @@ function Admin() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pt-8 pb-32 sm:px-6 sm:pb-8">
+    <main className={`mx-auto max-w-7xl px-4 pt-8 pb-32 sm:px-6 sm:pb-8 ${sideOpen ? "lg:pr-60" : ""}`}>
       {node}
       {/* phones: soft pink and mint glow behind the cards, so the glass tab bar and menu have colour to pick up */}
       <div aria-hidden className="phone-glow pointer-events-none fixed inset-0 -z-10 sm:hidden" />
+      <WorkloadSidebar ws={ws} open={sideOpen} setOpen={setSideOpen} />
       {/* greeting */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
