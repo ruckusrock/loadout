@@ -200,7 +200,8 @@ export function PhoneMenu({ items }: { items: MenuItem[] }) {
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm sm:hidden" onClick={close}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 sm:hidden" onClick={close}>
+            <div aria-hidden className="glass-scrim absolute inset-0" />
             <motion.nav
               ref={ref}
               role="dialog"
@@ -210,11 +211,11 @@ export function PhoneMenu({ items }: { items: MenuItem[] }) {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -20, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="absolute inset-x-3 top-3 overscroll-contain rounded-[28px] bg-cream p-3 text-ink shadow-2xl"
+              className="glass glass-menu glass-refract absolute inset-x-3 top-3 overscroll-contain rounded-[32px] p-3 text-ink"
             >
               <div className="flex items-center justify-between px-2 pb-2">
                 <span className="display text-2xl">menu</span>
-                <button onClick={close} aria-label="Close menu" className="rounded-full bg-ink/6 p-2">
+                <button onClick={close} aria-label="Close menu" className="rounded-full bg-white/50 p-2 ring-1 ring-white/60">
                   <X size={16} aria-hidden />
                 </button>
               </div>
@@ -226,7 +227,7 @@ export function PhoneMenu({ items }: { items: MenuItem[] }) {
                         close();
                         setTimeout(i.run, 60);
                       }}
-                      className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left font-black ${i.strong ? "bg-pink/10" : "bg-ink/4"}`}
+                      className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left font-black ${i.strong ? "menu-fog menu-fog-pink" : "menu-fog"}`}
                     >
                       <span className="text-pink" aria-hidden>
                         {i.icon}
