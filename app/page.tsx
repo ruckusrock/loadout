@@ -24,7 +24,6 @@ const line = {
 
 export default function Home() {
   const hero = useRef<HTMLElement>(null);
-  const extras = useRef<HTMLElement>(null);
   const [menu, setMenu] = useState(false);
   // As the background turns white, the white hero text fades out with it, so it never sits unreadable on white.
   const { scrollYProgress: heroProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
@@ -34,7 +33,7 @@ export default function Home() {
   return (
     <main className="overflow-x-clip">
       {/* ───────── HERO ───────── */}
-      <FadingBackdrop hero={hero} extras={extras} />
+      <FadingBackdrop hero={hero} />
       <motion.section ref={hero} style={{ opacity: heroFade }} className="grain relative min-h-[100svh] overflow-hidden pb-[45svh] text-cream">
 
         {/* nav */}
@@ -154,7 +153,7 @@ export default function Home() {
       <section id="start" className="relative px-5 py-40 sm:px-8">
         <div className="relative mx-auto max-w-6xl">
           <p className="text-sm font-bold text-pink">two ways in. pick the one that fits you.</p>
-          <h2 className="display mt-3 text-[clamp(36px,7vw,96px)] text-ink">
+          <h2 className="display mt-3 text-[clamp(36px,7vw,96px)] text-cream">
             start your <span className="text-pink">team</span>
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -183,7 +182,7 @@ export default function Home() {
                 whileHover={{ rotate: 0, y: -6 }}
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ delay: i * 0.1, type: "spring", stiffness: 100, damping: 15 }}
-                className={`grain relative overflow-hidden rounded-[34px] p-7 ${i === 0 ? "bg-pink text-cream" : "bg-ink text-cream"}`}
+                className={`grain relative overflow-hidden rounded-[34px] p-7 ${i === 0 ? "bg-pink text-cream" : "border border-white/15 bg-ink text-cream"}`}
               >
                 <div className="ribs absolute inset-0 opacity-40" />
                 <div className="relative">
@@ -214,8 +213,8 @@ export default function Home() {
           >
             <div className="pt-2">
               <div className="text-[11px] font-bold uppercase tracking-wider text-pink">employee or student?</div>
-              <h3 className="display-soft mt-1 text-3xl text-ink sm:text-4xl">log in or sign up here.</h3>
-              <p className="mt-3 max-w-md text-ink/65">
+              <h3 className="display-soft mt-1 text-3xl text-cream sm:text-4xl">log in or sign up here.</h3>
+              <p className="mt-3 max-w-md text-cream/70">
                 get your @username, accept join requests from your team, and do your tasks. your lead finds you by your @username.
               </p>
             </div>
@@ -228,7 +227,7 @@ export default function Home() {
       <HowItWorks />
 
       {/* ───────── FEATURES ───────── */}
-      <section id="features" ref={extras} className="relative px-5 pt-[40svh] pb-40 text-cream sm:px-8">
+      <section id="features" className="relative px-5 pt-[40svh] pb-40 text-cream sm:px-8">
         <div className="relative mx-auto max-w-6xl">
           <h2 className="display text-[clamp(40px,7vw,96px)]">
             the <span className="text-pink">extras</span>
