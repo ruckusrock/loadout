@@ -18,9 +18,10 @@ const line = {
 export default function Home() {
   const router = useRouter();
   const hero = useRef<HTMLElement>(null);
+  const extras = useRef<HTMLElement>(null);
   // As the background turns white, the white hero text fades out with it, so it never sits unreadable on white.
   const { scrollYProgress: heroProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
-  const heroFade = useTransform(heroProgress, [0.3, 0.75], [1, 0]);
+  const heroFade = useTransform(heroProgress, [0.25, 0.7], [1, 0]);
   const loadDemo = useStore((s) => s.loadDemo);
   const enter = (mode: "student" | "firm") => {
     loadDemo(mode, "admin");
@@ -31,8 +32,8 @@ export default function Home() {
   return (
     <main className="overflow-x-clip">
       {/* ───────── HERO ───────── */}
-      <FadingBackdrop hero={hero} />
-      <motion.section ref={hero} style={{ opacity: heroFade }} className="grain relative min-h-[100svh] overflow-hidden text-cream">
+      <FadingBackdrop hero={hero} extras={extras} />
+      <motion.section ref={hero} style={{ opacity: heroFade }} className="grain relative min-h-[100svh] overflow-hidden pb-[45svh] text-cream">
 
         {/* nav */}
         <nav className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 pt-5 sm:px-8">
@@ -62,8 +63,8 @@ export default function Home() {
         </nav>
 
         {/* headline */}
-        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] pb-48 sm:px-8">
-          <h1 className="display text-[clamp(54px,13.4vw,212px)] drop-shadow-[0_6px_30px_rgba(120,0,60,.35)]">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-[9vh] pb-24 sm:px-8">
+          <h1 className="display max-w-[68vw] text-[clamp(52px,9vw,150px)] drop-shadow-[0_4px_24px_rgba(120,0,60,.55)] max-sm:max-w-none">
             {[
               <>
                 <span className="text-mint">#</span>NOBODY
@@ -103,10 +104,9 @@ export default function Home() {
 
         {/* stickers + squiggles */}
         <div className="pointer-events-none absolute inset-0 z-10 mx-auto max-w-7xl">
-          <Squiggle className="absolute top-[13%] right-[6%] w-[22vw] max-w-[260px] min-w-[120px]" variant={0} delay={0.7} />
-          <Squiggle className="absolute bottom-[14%] left-[38%] hidden w-[16vw] max-w-[200px] -rotate-12 md:block" variant={2} delay={1.1} />
+                    <Squiggle className="absolute top-[30%] right-[3%] hidden w-[11vw] max-w-[150px] rotate-12 lg:block" variant={2} delay={1.1} />
 
-          <div className="pointer-events-auto absolute top-[36%] right-[9%] sm:right-[16%]">
+          <div className="pointer-events-auto absolute top-[12%] right-[4%] hidden lg:block">
             <Sticker rotate={-9} delay={0.8} className="glass-pink w-44 p-4 text-center sm:w-52">
               <div className="mx-auto mb-2 w-fit">
                 <Avatar emoji="🛹" size={58} />
@@ -116,7 +116,7 @@ export default function Home() {
               <div className="mt-2 rounded-full bg-pink/80 px-2 py-1 text-[11px] font-black text-cream">⚠ 132% load</div>
             </Sticker>
           </div>
-          <div className="pointer-events-auto absolute right-[30%] bottom-[9%] hidden sm:block">
+          <div className="pointer-events-auto absolute top-[46%] right-[11%] hidden lg:block">
             <Sticker rotate={8} delay={1.05} className="glass-pink w-52 p-4 text-center">
               <div className="mx-auto mb-2 w-fit">
                 <Avatar emoji="🎨" size={58} />
@@ -134,7 +134,7 @@ export default function Home() {
       </motion.section>
 
       {/* ───────── DEMO PICKER ───────── */}
-      <section id="demo" className="relative px-5 py-24 sm:px-8">
+      <section id="demo" className="relative px-5 py-40 sm:px-8">
         <div className="relative mx-auto max-w-6xl">
           <p className="text-sm font-bold text-pink">school teams and office teams: no login, just poke around.</p>
           <h2 className="display mt-3 text-[clamp(40px,7vw,96px)] text-ink">
@@ -218,13 +218,10 @@ export default function Home() {
       <HowItWorks />
 
       {/* ───────── FEATURES ───────── */}
-      <section id="features" className="grain relative overflow-hidden bg-pink px-5 py-48 text-cream sm:px-8">
-        <div className="grid-bg absolute inset-0" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 h-44 top-0 bg-gradient-to-b from-cream to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 h-44 bottom-0 bg-gradient-to-b from-transparent to-cream" />
+      <section id="features" ref={extras} className="relative px-5 pt-[40svh] pb-40 text-ink sm:px-8">
         <div className="relative mx-auto max-w-6xl">
           <h2 className="display text-[clamp(40px,7vw,96px)]">
-            the <span className="text-mint">extras</span>
+            the <span className="text-pink">extras</span>
           </h2>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -244,18 +241,18 @@ export default function Home() {
                 whileHover={{ rotate: i % 2 ? 2 : -2, y: -4 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05 }}
-                className="glass rounded-[26px] p-5"
+                className="rounded-[26px] border border-white/70 bg-white/45 p-5 shadow-[0_10px_40px_rgba(0,90,70,.12)] backdrop-blur-md"
               >
                 <div className="text-3xl">{e}</div>
                 <div className="mt-4 text-base font-black">{t}</div>
-                <p className="mt-1 text-sm text-cream/85">{d}</p>
+                <p className="mt-1 text-sm text-ink/75">{d}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="relative bg-cream px-5 py-12 text-center sm:px-8">
+      <section className="relative px-5 py-24 text-center sm:px-8">
         <p className="mx-auto max-w-2xl text-lg font-bold text-ink">
           In one study of 677 engineering students, 85% had hit a team problem in the past year, most often a “slacker teammate”.
         </p>
@@ -264,8 +261,7 @@ export default function Home() {
         </Link>
       </section>
 
-      <div aria-hidden className="relative h-28 bg-gradient-to-b from-cream to-ink" />
-      <footer className="relative bg-ink px-5 py-10 text-center text-xs text-cream/60 sm:px-8">
+            <footer className="relative px-5 pt-6 pb-12 text-center text-xs text-ink/60 sm:px-8">
         loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · every person, team and firm in the demo is made up · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
       </footer>
     </main>
