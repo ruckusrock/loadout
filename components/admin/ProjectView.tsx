@@ -330,7 +330,17 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                           </span>
                         </div>
                         <div className="mt-2">
-                          <LoadBar pct={ifPct} threshold={limit} slim />
+                          {/* solid = their real load right now; faded tail = what taking this task would add */}
+                          <div className="relative">
+                            {!active && ifPct > nowPct && (
+                              <div className="opacity-40">
+                                <LoadBar pct={ifPct} threshold={limit} slim />
+                              </div>
+                            )}
+                            <div className={!active && ifPct > nowPct ? "absolute inset-0" : ""}>
+                              <LoadBar pct={nowPct} threshold={limit} slim />
+                            </div>
+                          </div>
                         </div>
                       </button>
                     );
