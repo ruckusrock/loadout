@@ -1,6 +1,7 @@
 "use client";
 
 import { ask } from "@/components/Dialog";
+import { HoldToConfirm } from "@/components/HoldToConfirm";
 import { Field } from "@/components/Field";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -717,13 +718,6 @@ function DeleteTeam({ ws }: { ws: Workspace }) {
   const [error, setError] = useState("");
 
   async function remove() {
-    const ok = await ask({
-      title: `Delete ${ws.name} for good?`,
-      body: "This removes the team, its projects and tasks, and its saved backup. Members are told the team is gone. It can't be undone.",
-      confirm: "Delete team",
-      danger: true,
-    });
-    if (!ok) return;
     setBusy(true);
     setError("");
     try {
@@ -742,14 +736,10 @@ function DeleteTeam({ ws }: { ws: Workspace }) {
   return (
     <div className="card p-6 lg:col-span-2">
       <div className="display-soft text-2xl">delete this team</div>
-      <p className="mt-2 text-sm text-ink/65">Finished, or just testing? This removes the team everywhere, including for the people you invited.</p>
-      <button
-        onClick={remove}
-        disabled={busy}
-        className="mt-4 rounded-full border-2 border-pink px-5 py-2.5 text-sm font-black text-pink transition hover:bg-pink hover:text-white disabled:opacity-50"
-      >
-        {busy ? "deleting…" : "Delete team"}
-      </button>
+      <p className="mt-2 text-sm text-ink/65">Finished, or just testing? This removes the team everywhere, including for the people you invited. Press and hold the button to confirm.</p>
+      <HoldToConfirm onConfirm={remove} disabled={busy} className="mt-4">
+        {busy ? "deleting…" : "Hold to delete team"}
+      </HoldToConfirm>
       {error && (
         <p role="alert" className="mt-2 text-sm font-bold text-pink">
           {error}
