@@ -4,7 +4,7 @@ import { Stars } from "@/components/SkillPicker";
 import { ask } from "@/components/Dialog";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Check, ChevronDown, Layers, RefreshCw, Sparkles, Undo2, Wand2 } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Layers, Plus, RefreshCw, Sparkles, Trash2, Undo2, Wand2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { loadIfAssigned, loadPercent, progress, projectRisk, uid } from "@/lib/engine";
 import { callAI } from "@/lib/ai/client";
@@ -13,6 +13,7 @@ import type { BreakdownOut, IntegrateOut } from "@/lib/ai/schemas";
 import type { Project, Task, Workspace } from "@/lib/types";
 import { Avatar, Dial, LoadBar, SourceTag } from "../bits";
 import { Confetti } from "../Confetti";
+import AddTask from "./AddTask";
 import { BossBattle, KudosBar } from "./Fun";
 import { sfx } from "@/lib/sfx";
 import { daysLeft, dueLabel } from "@/lib/useful";
@@ -30,6 +31,8 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
   const toggleStretch = useStore((s) => s.toggleStretch);
   const setReport = useStore((s) => s.setReport);
   const resplit = useStore((s) => s.resplit);
+  const deleteProject = useStore((s) => s.deleteProject);
+  const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [splitting, setSplitting] = useState(false);
   const [who, setWho] = useState("all");
@@ -100,6 +103,14 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
       toast("couldn't re-split right now, try again");
     }
     setSplitting(false);
+  }
+
+  async function removeProject() {
+    const n = tasks.length;
+    if (!(await ask({ title: `Delete “${project.title}”?`, body: `This also deletes its ${n} task${n === 1 ? "" : "s"} and any work handed in. It can't be undone.`, confirm: "Delete project", danger: true }))) return;
+    deleteProject(project.id);
+    toast("project deleted");
+    onBack();
   }
 
   async function integrate() {
@@ -173,6 +184,11 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
               {busy ? <Sparkles className="animate-spin" size={16} /> : <Layers size={16} />} {busy ? "combining…" : "combine everything"}
             </button>
           </div>
+          <div className="mt-4">
+            <button onClick={removeProject} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-ink/50 transition hover:bg-pink/10 hover:text-pink">
+              <Trash2 size={14} /> delete project
+            </button>
+          </div>
           <BossBattle ws={ws} project={project} />
         </div>
         <div className="card flex items-center justify-around p-5">
@@ -188,7 +204,15 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
 
       {project.report && <Report ws={ws} project={project} checks={checks} />}
 
-      <div className="mt-8 flex flex-wrap items-center gap-2 text-xs font-bold">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h3 className="display-soft text-2xl">Tasks</h3>
+        <button onClick={() => setAdding(true)} className="flex items-center gap-2 rounded-full bg-pink px-5 py-2.5 text-sm font-black text-cream transition hover:scale-105">
+          <Plus size={16} /> Add task
+        </button>
+      </div>
+      {adding && <AddTask ws={ws} project={project} close={() => setAdding(false)} toast={toast} />}
+
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold">
         <span className="text-ink/45">show</span>
         {(
           [
@@ -212,6 +236,11 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
         </select>
       </div>
 
+      {tasks.length === 0 && (
+        <div className="mt-6 rounded-3xl border-2 border-dashed border-pink/40 p-8 text-center text-sm text-ink/60">
+          No tasks yet. Tap <b>Add task</b> to create the first one.
+        </div>
+      )}
       <div className="mt-6 space-y-8">
         {phases.filter((phase) => visible.some((t) => t.phase === phase)).map((phase) => (
           <div key={phase}>
@@ -238,6 +267,7 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
   const approveTask = useStore((s) => s.approveTask);
   const adminDecision = useStore((s) => s.adminDecision);
   const addKudos = useStore((s) => s.addKudos);
+  const deleteTask = useStore((s) => s.deleteTask);
   const [burst, setBurst] = useState(0);
   const [open, setOpen] = useState(task.status === "submitted");
   const [note, setNote] = useState("");
@@ -367,6 +397,17 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                       ))}
                     </select>
                   )}
+                  <button
+                    onClick={async () => {
+                      const hasWork = !!sub;
+                      if (!(await ask({ title: `Delete “${task.title}”?`, body: hasWork ? `${owner?.name ?? "Someone"} already handed this in; that work is deleted too. It can't be undone.` : "It disappears from everyone's list. It can't be undone.", confirm: "Delete task", danger: true }))) return;
+                      deleteTask(task.id);
+                      toast("task deleted");
+                    }}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-full py-2 text-sm font-bold text-ink/50 transition hover:bg-pink/10 hover:text-pink"
+                  >
+                    <Trash2 size={14} /> delete task
+                  </button>
                   {!task.approved && (
                     <button onClick={() => approveTask(task.id)} className="w-full rounded-full bg-ink py-2 text-sm font-black text-cream">
                       lock this pick

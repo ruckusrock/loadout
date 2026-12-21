@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { planProject, suggestFor, horizonWeeks, openHours, uid } from "./engine";
+import type { Skill } from "./types";
 import type {
   IntegrationReport,
   Member,
@@ -14,6 +15,16 @@ import type {
   Task,
   Workspace,
 } from "./types";
+
+/** What the lead fills in when adding a task by hand. */
+export interface NewTask {
+  title: string;
+  description?: string;
+  phase: string;
+  skill?: Skill | null;
+  estimateHours: number;
+  assigneeId?: string | null; // empty = let Loadout pick the best fit
+}
 
 type Viewer = { kind: "admin" } | { kind: "member"; memberId: string };
 
@@ -33,6 +44,9 @@ interface State {
 
   addProject: (p: Project, tasks: Task[], source: "ai" | "offline") => void;
   assign: (taskId: string, memberId: string) => void;
+  deleteProject: (projectId: string) => void;
+  addTask: (projectId: string, input: NewTask) => string;
+  deleteTask: (taskId: string) => void;
   approveAll: (projectId: string) => void;
   approveTask: (taskId: string) => void;
   toggleStretch: (projectId: string) => void;
@@ -90,6 +104,72 @@ export const useStore = create<State>()(
           ...w,
           tasks: w.tasks.map((t) => (t.id === taskId ? { ...t, assigneeId: memberId } : t)),
         })),
+
+      deleteProject: (projectId) =>
+        get().update((w) => {
+          const project = w.projects.find((p) => p.id === projectId);
+          if (!project) return w;
+          const gone = new Set(w.tasks.filter((t) => t.projectId === projectId).map((t) => t.id));
+          return {
+            ...w,
+            projects: w.projects.filter((p) => p.id !== projectId),
+            tasks: w.tasks.filter((t) => !gone.has(t.id)),
+            submissions: w.submissions.filter((s) => !gone.has(s.taskId)),
+            swaps: w.swaps.filter((s) => !gone.has(s.taskId) && !(s.backTaskId && gone.has(s.backTaskId))),
+            activity: [entry(`Deleted "${project.title}" and its ${gone.size} task${gone.size === 1 ? "" : "s"}`), ...w.activity],
+          };
+        }),
+
+      addTask: (projectId, input) => {
+        const id = `${projectId}-${uid()}`;
+        get().update((w) => {
+          const project = w.projects.find((p) => p.id === projectId);
+          if (!project) return w;
+          const base: Task = {
+            id,
+            projectId,
+            phase: input.phase,
+            title: input.title,
+            description: input.description?.trim() || "Added by the lead.",
+            requiredSkills: input.skill ? [input.skill] : [],
+            estimateHours: input.estimateHours,
+            dependsOn: [],
+            definitionOfDone: [`"${input.title}" is finished and handed in`],
+            assigneeId: null,
+            suggestions: [],
+            approved: false,
+            status: "todo",
+            dueInDays: project.deadlineDays,
+          };
+          const load: Record<string, number> = {};
+          w.members.forEach((m) => (load[m.id] = openHours(w, m.id)));
+          const suggestions = suggestFor(base, w.members, load, horizonWeeks(w), w.config.overloadThreshold || 100, project.stretchMode);
+          const chosen = input.assigneeId && w.members.some((m) => m.id === input.assigneeId) ? input.assigneeId : null;
+          const task: Task = {
+            ...base,
+            suggestions,
+            assigneeId: chosen ?? suggestions[0]?.memberId ?? null,
+            // the lead picked this person on purpose, so it goes straight to their list
+            approved: !!chosen,
+          };
+          const who = w.members.find((m) => m.id === task.assigneeId)?.name;
+          return { ...w, tasks: [...w.tasks, task], activity: [entry(`Added "${task.title}" to "${project.title}"${who ? ` for ${who}` : ""}`), ...w.activity] };
+        });
+        return id;
+      },
+
+      deleteTask: (taskId) =>
+        get().update((w) => {
+          const t = w.tasks.find((x) => x.id === taskId);
+          if (!t) return w;
+          return {
+            ...w,
+            tasks: w.tasks.filter((x) => x.id !== taskId).map((x) => (x.dependsOn.includes(taskId) ? { ...x, dependsOn: x.dependsOn.filter((d) => d !== taskId) } : x)),
+            submissions: w.submissions.filter((s) => s.taskId !== taskId),
+            swaps: w.swaps.filter((s) => s.taskId !== taskId && s.backTaskId !== taskId),
+            activity: [entry(`Deleted task "${t.title}"`), ...w.activity],
+          };
+        }),
 
       approveTask: (taskId) =>
         get().update((w) => ({ ...w, tasks: w.tasks.map((t) => (t.id === taskId ? { ...t, approved: true } : t)) })),
