@@ -107,7 +107,7 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
 
   async function removeProject() {
     const n = tasks.length;
-    if (!(await ask({ title: `Delete “${project.title}”?`, body: `This also deletes its ${n} task${n === 1 ? "" : "s"} and any work handed in. It can't be undone.`, confirm: "Delete project", danger: true }))) return;
+    if (!(await ask({ title: `Delete “${project.title}”?`, body: `This also deletes its ${n} task${n === 1 ? "" : "s"} and any work handed in. It can't be undone.`, confirm: "Delete project", danger: true, hold: true }))) return;
     deleteProject(project.id);
     toast("project deleted");
     onBack();
@@ -400,7 +400,7 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                   <button
                     onClick={async () => {
                       const hasWork = !!sub;
-                      if (!(await ask({ title: `Delete “${task.title}”?`, body: hasWork ? `${owner?.name ?? "Someone"} already handed this in; that work is deleted too. It can't be undone.` : "It disappears from everyone's list. It can't be undone.", confirm: "Delete task", danger: true }))) return;
+                      if (!(await ask({ title: `Delete “${task.title}”?`, body: hasWork ? `${owner?.name ?? "Someone"} already handed this in; that work is deleted too. It can't be undone.` : "It disappears from everyone's list. It can't be undone.", confirm: "Delete task", danger: true, hold: true }))) return;
                       deleteTask(task.id);
                       toast("task deleted");
                     }}

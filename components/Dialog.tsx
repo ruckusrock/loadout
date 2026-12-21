@@ -1,5 +1,6 @@
 "use client";
 
+import { HoldToConfirm } from "@/components/HoldToConfirm";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 type Ask = {
@@ -8,6 +9,8 @@ type Ask = {
   confirm: string;
   cancel?: string;
   danger?: boolean;
+  /** Make the confirm button "press and hold" so a delete can't happen by accident. */
+  hold?: boolean;
   /** When set, the dialog asks for a line of text. */
   input?: { label: string; placeholder?: string };
 };
@@ -111,6 +114,9 @@ export function DialogHost() {
           <button onClick={cancel} className="rounded-full px-4 py-2 text-sm font-bold text-ink/70 hover:bg-ink/5">
             {state.cancel ?? "Cancel"}
           </button>
+          {state.hold ? (
+            <HoldToConfirm onConfirm={ok} className="bg-pink-deep !border-pink-deep !text-cream">{`Hold to ${state.confirm.toLowerCase()}`}</HoldToConfirm>
+          ) : (
           <button
             onClick={ok}
             disabled={needsText && !text.trim()}
@@ -118,6 +124,7 @@ export function DialogHost() {
           >
             {state.confirm}
           </button>
+          )}
         </div>
       </div>
     </div>
