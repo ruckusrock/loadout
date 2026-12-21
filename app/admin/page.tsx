@@ -736,9 +736,9 @@ function DeleteTeam({ ws }: { ws: Workspace }) {
   return (
     <div className="card p-6 lg:col-span-2">
       <div className="display-soft text-2xl">delete this team</div>
-      <p className="mt-2 text-sm text-ink/65">Finished, or just testing? This removes the team everywhere, including for the people you invited. Press and hold the button to confirm.</p>
-      <HoldToConfirm onConfirm={remove} disabled={busy} className="mt-4">
-        {busy ? "deleting…" : "Hold to delete team"}
+      <p className="mt-2 text-sm text-ink/65">Finished, or just testing? This removes the team everywhere, including for the people you invited. You&apos;ll be asked to press and hold to confirm.</p>
+      <HoldToConfirm onConfirm={remove} disabled={busy} holdLabel="Hold to delete team" className="mt-4">
+        {busy ? "deleting…" : "Delete team"}
       </HoldToConfirm>
       {error && (
         <p role="alert" className="mt-2 text-sm font-bold text-pink">
