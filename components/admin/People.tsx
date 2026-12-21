@@ -105,7 +105,9 @@ export function useTeamSync(ws: Workspace, toast: (s: string) => void) {
         const id = `${st.taskId}:${st.at}`;
         if (!seenStuck.current.has(id)) {
           seenStuck.current.add(id);
-          toast(`🆘 @${st.username} is stuck: ${st.reason}`);
+          const line = `🆘 @${st.username} is stuck: ${st.reason || "no reason given"}`;
+          if (!useStore.getState().ws()?.activity.some((a) => a.text === line)) state.log(line);
+          toast(line);
         }
       }
       for (const p of r.profiles) {
@@ -118,6 +120,10 @@ export function useTeamSync(ws: Workspace, toast: (s: string) => void) {
       }
       // swaps are settled between teammates; the lead just finds out
       setPendingSwaps((r.swaps ?? []).filter((x) => x.status === "pending").map(asLocal));
+      for (const x of (r.swaps ?? []).filter((y) => y.status === "pending")) {
+        const line = `🔁 ${x.fromName} asked ${x.toName} to take “${x.taskTitle}”`;
+        if (!useStore.getState().ws()?.activity.some((a) => a.text === line)) state.log(line);
+      }
       for (const x of r.swaps ?? []) {
         if (x.status !== "accepted" && x.status !== "declined") continue;
         const fresh = useStore.getState().ws();

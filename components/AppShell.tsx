@@ -18,10 +18,12 @@ function leadNotes(ws: Workspace): Note[] {
   return ws.activity.slice(0, 40).map((a) => {
     const first = [...a.text][0] ?? "";
     const hasEmoji = /\p{Extended_Pictographic}/u.test(first);
-    const emoji = hasEmoji ? first : /joined/i.test(a.text) ? "🎉" : /approved/i.test(a.text) ? "✅" : /sent back/i.test(a.text) ? "↩️" : /AI|report/i.test(a.text) ? "✦" : "•";
+    const emoji = hasEmoji ? first : /submitted|handed in/i.test(a.text) ? "📥" : /joined/i.test(a.text) ? "🎉" : /approved/i.test(a.text) ? "✅" : /sent back/i.test(a.text) ? "↩️" : /AI|report/i.test(a.text) ? "✦" : "•";
     const text = hasEmoji ? a.text.slice(first.length).trim() : a.text;
     const tone: Note["tone"] = /🔁|swap/i.test(a.text) ? "info" : /joined|approved/i.test(a.text) ? "good" : /stuck|heads up|over/i.test(a.text) ? "warn" : "info";
-    return { id: `${ws.id}:${a.id}`, emoji, text: text.charAt(0).toUpperCase() + text.slice(1), at: a.at, tone };
+    const tab = /🔁|swap/i.test(a.text) ? "swaps" : /submitted|handed in|stuck/i.test(a.text) ? "projects" : /joined/i.test(a.text) ? "team" : null;
+    const action = tab ? { label: tab === "swaps" ? "see swaps" : tab === "team" ? "see team" : "open", run: () => openLeadTab(tab) } : undefined;
+    return { id: `${ws.id}:${a.id}`, emoji, text: text.charAt(0).toUpperCase() + text.slice(1), at: a.at, tone: /🆘/.test(a.text) ? "warn" : tone, action };
   });
 }
 

@@ -23,7 +23,7 @@ export function NeedsYou({ ws, stuck, open }: { ws: Workspace; stuck: Stuck[]; o
             <motion.li key={a.id} layout>
               <button onClick={() => open(a)} className={`flex w-full items-start gap-2 rounded-2xl px-3 py-2 text-left text-sm transition hover:bg-pink/8 ${a.urgent ? "bg-pink/6" : ""}`}>
                 <span>{a.emoji}</span>
-                <span className={a.urgent ? "font-bold" : ""}>{a.text}</span>
+                <span className={`min-w-0 break-words [overflow-wrap:anywhere] ${a.urgent ? "font-bold" : ""}`}>{a.text}</span>
                 <span className="ml-auto shrink-0 text-xs font-bold text-pink">open →</span>
               </button>
             </motion.li>
