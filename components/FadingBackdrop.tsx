@@ -14,6 +14,9 @@ const PINK_DARK: ShaderColors = ["#d4106c", "#8f0a4e", "#ff5aa8"];
 // The pink gradient's twin: same shader, same grid, but carbon black with a faint pink and mint glow.
 const CARBON: ShaderColors = ["#2a1020", "#0c0a0e", "#12332a"];
 
+// Light mode's twin of carbon: pearl. Pale blush, cream and mint, so the pink hero melts into it with no hard edge.
+const PEARL: ShaderColors = ["#ffc4df", "#fff3f8", "#b9f6e1"];
+
 /**
  * A soft pool of colour that follows the mouse: darker in dark mode, lighter in light mode.
  * Only mouse users get it (not touch screens, not people who asked for less motion).
@@ -68,7 +71,7 @@ function CursorTint({ dark }: { dark: boolean }) {
 
 /**
  * The homepage background. It stays pinned to the screen while the page scrolls over it:
- * the pink shader gradient dissolves as the hero scrolls away, into the white grid (light mode)
+ * the pink shader gradient dissolves as the hero scrolls away, into soft pearl glows (light mode)
  * or into the same design in carbon black (dark mode), and the page stays that way to the end.
  * Only one WebGL canvas is ever drawing: the pink one stops once carbon fully covers it,
  * and the carbon one only starts after that.
@@ -100,7 +103,11 @@ export function FadingBackdrop({ hero, dark }: { hero: RefObject<HTMLElement | n
           <div className="grid-bg absolute inset-0" />
         </motion.div>
       ) : (
-        <motion.div style={{ opacity: cover }} className="grid-bg-ink absolute inset-0 bg-cream" />
+        <motion.div style={{ opacity: cover }} className="absolute inset-0 bg-cream">
+          {covered && <ShaderBg colors={PEARL} fallback="pearl-bg" calm brightness={1.12} reflection={0.25} />}
+          <div className="pearl-bg absolute inset-0 opacity-55" />
+          <div className="grid-bg-ink absolute inset-0" />
+        </motion.div>
       )}
       <EdgeDecor dark={dark} />
       <CursorTint dark={dark} />

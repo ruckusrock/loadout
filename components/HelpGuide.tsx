@@ -34,7 +34,7 @@ export function HelpGuide() {
       </button>
       {open && (
         <div className="fixed inset-0 z-50 grid place-items-center overscroll-contain bg-ink/60 p-4" role="dialog" aria-modal="true" aria-label="How to use Loadout" onClick={() => setOpen(false)}>
-          <div ref={ref} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-cream p-6 text-ink shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div ref={ref} className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-cream p-6 text-ink shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="display text-3xl">Quick guide</div>
@@ -42,6 +42,14 @@ export function HelpGuide() {
               </div>
               <button onClick={() => setOpen(false)} aria-label="Close guide" className="rounded-full bg-ink/5 p-2 hover:bg-ink/10"><X size={16} aria-hidden /></button>
             </div>
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              src="/guide/loadout-guide.mp4#t=0.1"
+              className="mt-4 aspect-video w-full rounded-2xl bg-ink"
+            />
+            <p className="mt-2 text-xs text-ink/60">The full 2-minute video guide. Or read the short version below.</p>
             <ol className="mt-4 space-y-3">
               {steps.map(([n, t, d]) => (
                 <li key={n} className="flex gap-3">
