@@ -13,7 +13,7 @@ export function NeedsYou({ ws, stuck, open }: { ws: Workspace; stuck: Stuck[]; o
         <span className="display-soft text-xl">
           needs you {items.length > 0 && <span className="text-pink">· {items.length}</span>}
         </span>
-        <span className="text-[11px] text-ink/45">urgent first</span>
+        <span className="text-[11px] text-ink/45">things waiting on you · urgent first</span>
       </div>
       {items.length === 0 ? (
         <p className="mt-3 text-sm text-ink/55">inbox zero. nothing&apos;s waiting on you 🧘</p>
