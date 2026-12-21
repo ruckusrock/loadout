@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 type Stage = "idle" | "armed" | "holding" | "popped";
@@ -32,6 +32,7 @@ export function HoldToConfirm({
   className?: string;
 }) {
   const reduce = useReducedMotion();
+  const lid = `hold-confirm-${useId()}`;
   const [stage, setStage] = useState<Stage>("idle");
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -92,7 +93,7 @@ export function HoldToConfirm({
   if (stage === "idle")
     return (
       <motion.button
-        layoutId={reduce ? undefined : "hold-confirm"}
+        layoutId={reduce ? undefined : lid}
         transition={spring}
         type="button"
         disabled={disabled}
@@ -108,7 +109,7 @@ export function HoldToConfirm({
     <span className={`relative inline-block ${className}`}>
       <motion.button
         ref={btn}
-        layoutId={reduce ? undefined : "hold-confirm"}
+        layoutId={reduce ? undefined : lid}
         transition={spring}
         type="button"
         disabled={disabled}
