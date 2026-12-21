@@ -92,13 +92,20 @@ export interface PeerSwap {
   applied?: boolean; // the lead's workspace has taken the change in
 }
 
+/** One message in an "I'm stuck" chat between a member and their lead. */
+export interface HelpMsg {
+  from: "member" | "lead";
+  text: string;
+  at: number;
+}
+
 export interface MyTeam {
   invite: Invite;
   swaps: PeerSwap[]; // swaps this person sent or received in this team
   snapshot: TeamSnapshot | null;
   submissions: RemoteSubmission[];
   reactions: Record<string, Record<string, string>>; // taskId -> username -> emoji
-  stuck: Record<string, { taskId: string; username: string; reason: string; at: number }>; // taskId -> flag
+  stuck: Record<string, { taskId: string; username: string; reason: string; at: number; thread?: HelpMsg[] }>; // taskId -> flag
 }
 
 export const REACTIONS = ["🔥", "👏", "💯"] as const;

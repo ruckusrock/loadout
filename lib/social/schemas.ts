@@ -120,7 +120,10 @@ export const SubmitInput = z.object({
 
 export const ReactInput = z.object({ key, username, teamId: z.string().min(6).max(40), taskId: z.string().min(1).max(80), emoji: z.enum(["🔥", "👏", "💯"]) });
 
-export const StuckInput = z.object({ key, username, teamId: z.string().min(6).max(40), taskId: z.string().min(1).max(80), reason: z.string().trim().max(200).optional() });
+export const StuckInput = z.object({ key, username, teamId: z.string().min(6).max(40), taskId: z.string().min(1).max(80), reason: z.string().trim().max(200).optional(), message: z.string().trim().max(500).optional() });
+
+/** The lead answers a teammate who is stuck. */
+export const StuckReplyInput = z.object({ key, teamId: z.string().min(6).max(40), taskId: z.string().min(1).max(80), text: z.string().trim().min(1, "write a reply first").max(500) });
 
 const teamId = z.string().min(6).max(40);
 export const SwapRequestInput = z.object({

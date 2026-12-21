@@ -10,7 +10,7 @@ import { Avatar } from "./bits";
 import { DriftBackdrop } from "./DriftBackdrop";
 import { MuteButton } from "./MuteButton";
 import { HelpGuide } from "./HelpGuide";
-import { BellButton, NotificationsPanel, openLeadTab, PhoneMenu, usePendingSwapCount, useUnread, type Note } from "./Inbox";
+import { BellButton, menuBadge, NotificationsPanel, openLeadTab, PhoneMenu, usePendingSwapCount, useUnread, type Note } from "./Inbox";
 import type { Workspace } from "@/lib/types";
 
 /** The lead's notifications: what happened in the team, newest first (swaps, joins, hand-ins...). */
@@ -21,7 +21,7 @@ function leadNotes(ws: Workspace): Note[] {
     const emoji = hasEmoji ? first : /joined/i.test(a.text) ? "🎉" : /approved/i.test(a.text) ? "✅" : /sent back/i.test(a.text) ? "↩️" : /AI|report/i.test(a.text) ? "✦" : "•";
     const text = hasEmoji ? a.text.slice(first.length).trim() : a.text;
     const tone: Note["tone"] = /🔁|swap/i.test(a.text) ? "info" : /joined|approved/i.test(a.text) ? "good" : /stuck|heads up|over/i.test(a.text) ? "warn" : "info";
-    return { id: `${ws.id}:${a.id}`, emoji, text: text.charAt(0).toUpperCase() + text.slice(1), at: a.at, tone };
+    return { id: `${ws.id}:${a.id}`, emoji, text: text.charAt(0).toUpperCase() + text.slice(1), at: a.at, tone, ...(/asked for a swap/i.test(a.text) ? { kind: "swap-request" as const } : {}) };
   });
 }
 
@@ -82,6 +82,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
           <div className="ml-auto flex items-center gap-2">
             <PhoneMenu
+              badge={menuBadge(unread, swapCount)}
               items={[
                 { label: "Notifications", icon: <Bell size={18} />, count: unread.length, strong: true, run: () => setNotesOpen(true) },
                 { label: "Swap requests", icon: <Repeat size={18} />, count: swapCount, strong: true, run: () => openLeadTab("swaps") },
@@ -94,7 +95,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 { label: dark ? "Light mode" : "Dark mode", icon: dark ? <Sun size={18} /> : <Moon size={18} />, run: toggleTheme },
               ]}
             />
-            <BellButton count={unread.length} onClick={() => setNotesOpen(true)} className="hidden sm:flex" />
+            <BellButton count={unread.length} onClick={() => setNotesOpen(true)} />
             <HelpGuide />
             <MuteButton />
             <span

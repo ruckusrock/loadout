@@ -51,7 +51,7 @@ export function memberNotes(
     for (const w of team.swaps) {
       const what = w.backTitle ? `“${w.taskTitle}” for your “${w.backTitle}”` : `“${w.taskTitle}”`;
       if (w.toUsername === username && w.status === "pending")
-        notes.push({ id: `swapin:${w.id}`, emoji: "🔁", text: `${w.fromName} asked you to ${w.backTitle ? "trade" : "take"} ${what}${w.reason ? `: “${w.reason}”` : "."}`, at: w.createdAt, tone: "action", action: { label: "see swap request", run: go.swaps } });
+        notes.push({ id: `swapin:${w.id}`, kind: "swap-request", emoji: "🔁", text: `${w.fromName} asked you to ${w.backTitle ? "trade" : "take"} ${what}${w.reason ? `: “${w.reason}”` : "."}`, at: w.createdAt, tone: "action", action: { label: "see swap request", run: go.swaps } });
       if (w.fromUsername === username && (w.status === "accepted" || w.status === "declined"))
         notes.push({
           id: `swapans:${w.id}`,
@@ -60,6 +60,12 @@ export function memberNotes(
           at: w.respondedAt,
           tone: w.status === "accepted" ? "good" : "info",
         });
+    }
+    for (const st of Object.values(team.stuck ?? {})) {
+      const last = st.thread?.at(-1);
+      const title = team.snapshot?.tasks.find((t) => t.id === st.taskId)?.title ?? "your task";
+      if (last?.from === "lead")
+        notes.push({ id: `help:${st.taskId}:${last.at}`, emoji: "💬", text: `Your lead replied about “${title}”: “${last.text}”`, at: last.at, tone: "good", action: { label: "open", run: () => go.task(teamId) } });
     }
     for (const t of team.snapshot?.tasks ?? []) {
       if (t.assigneeId !== me) continue;

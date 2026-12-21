@@ -185,6 +185,8 @@ function Admin() {
         <NeedsYou
           ws={ws}
           stuck={stuck}
+          toast={toast}
+          sync={sync}
           open={(a) => {
             setTab(a.tab);
             setProjectId(a.projectId ?? null);

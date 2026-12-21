@@ -1,6 +1,5 @@
 "use client";
 
-import { ask } from "@/components/Dialog";
 import { Auth } from "@/components/member/AuthForm";
 import { Field } from "@/components/Field";
 import Link from "next/link";
@@ -10,7 +9,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { Bell, Check, ListChecks, LogOut, Mail, Moon, Repeat, Send, Sun, User, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useTheme } from "@/lib/theme";
-import { BellButton, NotificationsPanel, PhoneMenu, useUnread } from "@/components/Inbox";
+import { BellButton, menuBadge, NotificationsPanel, PhoneMenu, useUnread } from "@/components/Inbox";
+import { HelpChat } from "@/components/member/HelpChat";
 import { canSwap, memberNotes, SwapModal, SwapRequests } from "@/components/member/Swaps";
 import { Avatar } from "@/components/bits";
 import { Confetti } from "@/components/Confetti";
@@ -252,8 +252,9 @@ function Dashboard({ username }: { username: string }) {
                 {swapsForMe > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-cream px-1 text-[10px] font-black text-pink">{swapsForMe}</span>}
               </button>
             )}
-            <BellButton count={unread.length} onClick={() => setBellOpen(true)} className="hidden sm:flex" />
+            <BellButton count={unread.length} onClick={() => setBellOpen(true)} />
             <PhoneMenu
+              badge={menuBadge(unread, swapsForMe)}
               items={[
                 { label: "Notifications", icon: <Bell size={18} />, count: unread.length, strong: true, run: () => setBellOpen(true) },
                 ...(inTeam ? [{ label: "Swap requests", icon: <Repeat size={18} />, count: swapsForMe, strong: true, run: () => jump("swaps") }] : []),
@@ -674,17 +675,7 @@ function TeamSpace({
   reload: () => void;
   say: (s: string) => void;
 }) {
-  async function stuck(t: Task, on: boolean) {
-    const reason = on ? await ask({ title: `What's blocking “${t.title}”?`, body: "Your lead sees this straight away.", input: { label: "What's in the way", placeholder: "e.g. waiting for the menu data from Kabir…" }, confirm: "Ask for help" }) : "";
-    if (on && !reason) return;
-    try {
-      await social("stuck", { username, teamId: team.invite.teamId, taskId: t.id, reason: reason || undefined });
-      say(on ? "flagged 🆘 your lead's been told" : "nice, unblocked 💪");
-      reload();
-    } catch (e) {
-      say(e instanceof SocialFail ? e.message : "couldn't send that");
-    }
-  }
+  const [helping, setHelping] = useState<string | null>(null);
   const snap = team.snapshot;
   const mine = (snap?.tasks ?? []).filter(
     (t) => t.assigneeId === memberIdFor(username),
@@ -764,9 +755,13 @@ function TeamSpace({
                       </div>
                     )}
                     {team.stuck?.[t.id] && canSubmit && (
-                      <div className="mt-3 rounded-2xl bg-pink/10 p-3 text-sm">
-                        🆘 you flagged: <b>{team.stuck[t.id].reason}</b>
-                      </div>
+                      <button onClick={() => setHelping(t.id)} className="mt-3 block w-full rounded-2xl bg-pink/10 p-3 text-left text-sm">
+                        🆘 you asked for help: <b>{team.stuck[t.id].reason}</b>
+                        {(() => {
+                          const last = team.stuck[t.id].thread?.at(-1);
+                          return last?.from === "lead" ? <span className="mt-1 block font-bold text-ink">💬 your lead replied: “{last.text}”</span> : null;
+                        })()}
+                      </button>
                     )}
                     {(() => {
                       const w = team.swaps.find((x) => x.status === "pending" && (x.taskId === t.id || x.backTaskId === t.id));
@@ -781,8 +776,8 @@ function TeamSpace({
                         <button onClick={() => onSubmit(t)} className="flex items-center gap-1.5 rounded-full bg-pink px-4 py-2 text-sm font-black text-cream">
                           <Send size={14} /> {t.status === "changes" ? "resubmit" : "submit"}
                         </button>
-                        <button onClick={() => stuck(t, !team.stuck?.[t.id])} className="rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-bold">
-                          {team.stuck?.[t.id] ? "I'm unstuck ✓" : "I'm stuck 🆘"}
+                        <button onClick={() => setHelping(t.id)} className="rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-bold hover:border-pink" title="Get ideas, find a teammate who can help, or message your lead">
+                          {team.stuck?.[t.id] ? "Help chat 💬" : "Ask for help 🆘"}
                         </button>
                         {canSwap(team, t, username) && (
                           <button onClick={() => onSwap(t)} className="flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-bold hover:border-pink" title="Ask a teammate to take this or trade tasks with you">
@@ -841,6 +836,27 @@ function TeamSpace({
           )}
         </div>
       </div>
+      <AnimatePresence>
+        {helping && mine.find((t) => t.id === helping) && (
+          <HelpChat
+            team={team}
+            task={mine.find((t) => t.id === helping)!}
+            username={username}
+            close={() => setHelping(null)}
+            reload={reload}
+            say={say}
+            onSwap={(() => {
+              const t = mine.find((x) => x.id === helping)!;
+              return canSwap(team, t, username)
+                ? () => {
+                    setHelping(null);
+                    onSwap(t);
+                  }
+                : undefined;
+            })()}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }
