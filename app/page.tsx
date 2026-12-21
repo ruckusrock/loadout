@@ -289,7 +289,7 @@ export default function Home() {
       </section>
 
             <footer className={`relative px-5 pt-6 pb-12 text-center text-xs sm:px-8 ${dark ? "text-cream/60" : "text-ink/60"}`}>
-        loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · <Link href="/evidence" className="underline">evidence &amp; sources</Link>
+        loadout · built for the ATLAS Hackathon 2026 (MG4 · team workload balancer) · <Link href="/evidence" className="underline">evidence &amp; sources</Link> · <Link href="/privacy" className="underline">privacy</Link>
       </footer>
     </main>
   );
