@@ -675,7 +675,7 @@ function TeamSpace({
   say: (s: string) => void;
 }) {
   async function stuck(t: Task, on: boolean) {
-    const reason = on ? await ask({ title: `What's blocking “${t.title}”?`, body: "Your lead sees this straight away.", input: { label: "What's in the way", placeholder: "e.g. waiting for the menu data from Kabir…" }, confirm: "Ask for help" }) : "";
+    const reason = on ? await ask({ title: `What's blocking “${t.title}”?`, body: "Your lead sees this straight away.", input: { label: "What's in the way", placeholder: "e.g. waiting for the menu data from Kabir…", max: 200 }, confirm: "Ask for help" }) : "";
     if (on && !reason) return;
     try {
       await social("stuck", { username, teamId: team.invite.teamId, taskId: t.id, reason: reason || undefined });

@@ -61,6 +61,7 @@ export function BellButton({ count, onClick, className = "" }: { count: number; 
     <button
       onClick={onClick}
       aria-label={count ? `Notifications, ${count} new` : "Notifications"}
+      title={count ? `${count} new update${count === 1 ? "" : "s"} you haven't opened yet` : "No new updates"}
       className={`relative flex items-center gap-1.5 rounded-full border border-cream/50 px-2.5 py-1 text-xs font-bold hover:bg-cream/20 ${className}`}
     >
       <Bell size={14} aria-hidden />

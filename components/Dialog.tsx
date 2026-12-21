@@ -9,7 +9,7 @@ type Ask = {
   cancel?: string;
   danger?: boolean;
   /** When set, the dialog asks for a line of text. */
-  input?: { label: string; placeholder?: string };
+  input?: { label: string; placeholder?: string; max?: number };
 };
 
 /** Keyboard support for any modal: Escape closes, Tab stays inside, focus starts on the first control. */
@@ -102,9 +102,15 @@ export function DialogHost() {
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), ok())}
               rows={3}
+              maxLength={state.input.max}
               placeholder={state.input.placeholder}
               className="w-full rounded-2xl border border-ink/10 bg-white p-3 text-sm"
             />
+            {state.input.max && (
+              <span className={`mt-1 mr-1 block text-right text-[11px] ${text.length >= state.input.max - 20 ? "font-bold text-pink" : "text-ink/45"}`}>
+                {text.length}/{state.input.max}
+              </span>
+            )}
           </label>
         )}
         <div className="mt-5 flex flex-wrap justify-end gap-2">
