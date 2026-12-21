@@ -3,6 +3,8 @@
 import { ask } from "@/components/Dialog";
 import { Field } from "@/components/Field";
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { social, SocialFail, useSession } from "@/lib/social/client";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeftRight, FolderKanban, ListChecks, Plus, ScrollText, Settings, Sparkles, Users, X } from "lucide-react";
 import AppShell from "@/components/AppShell";
@@ -708,6 +710,55 @@ function Ledger({ ws }: { ws: Workspace }) {
   );
 }
 
+function DeleteTeam({ ws }: { ws: Workspace }) {
+  const router = useRouter();
+  const username = useSession();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function remove() {
+    const ok = await ask({
+      title: `Delete ${ws.name} for good?`,
+      body: "This removes the team, its projects and tasks, and its saved backup. Members are told the team is gone. It can't be undone.",
+      confirm: "Delete team",
+      danger: true,
+    });
+    if (!ok) return;
+    setBusy(true);
+    setError("");
+    try {
+      // only teams that were shared or backed up exist on the server
+      if (ws.shareId || ws.leadAccount) {
+        await social("lead/delete", { username: ws.leadAccount ?? username ?? undefined, id: ws.id, shareId: ws.shareId });
+      }
+      useStore.getState().removeWorkspace(ws.id);
+      router.push("/");
+    } catch (e) {
+      setError(e instanceof SocialFail ? e.message : "couldn't delete the team, try again");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card p-6 lg:col-span-2">
+      <div className="display-soft text-2xl">delete this team</div>
+      <p className="mt-2 text-sm text-ink/65">Finished, or just testing? This removes the team everywhere, including for the people you invited.</p>
+      <button
+        onClick={remove}
+        disabled={busy}
+        className="mt-4 rounded-full border-2 border-pink px-5 py-2.5 text-sm font-black text-pink transition hover:bg-pink hover:text-white disabled:opacity-50"
+      >
+        {busy ? "deleting…" : "Delete team"}
+      </button>
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-bold text-pink">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Setup({ ws }: { ws: Workspace }) {
   const c = ws.config;
   return (
@@ -744,6 +795,7 @@ function Setup({ ws }: { ws: Workspace }) {
           ))}
         </dl>
       </div>
+      <DeleteTeam ws={ws} />
     </div>
   );
 }

@@ -53,6 +53,12 @@ const leadWorkspace = z
   .object({ id: z.string().min(1).max(60), name: z.string().max(80), mode: z.enum(["student", "firm"]), shareId: z.string().min(6).max(40).optional() })
   .passthrough();
 export const LeadSaveInput = z.object({ key, username, workspace: leadWorkspace });
+export const LeadDeleteInput = z.object({
+  key,
+  username: username.optional(),
+  id: z.string().min(1).max(60),
+  shareId: z.string().min(6).max(40).optional(),
+});
 export const LeadRestoreInput = z.object({ key, username, id: z.string().min(1).max(60) });
 
 export const RespondInput = z.object({ key, username, inviteId: z.string().min(4).max(40), accept: z.boolean() });
