@@ -74,6 +74,7 @@ export const TeamSyncInput = z.object({
       members: z
         .array(z.object({ id: z.string(), name: z.string(), emoji: z.string(), role: z.string(), username: z.string().optional(), hoursPerWeek: z.number().min(0).max(80).optional() }))
         .max(60),
+      leadUsername: username.optional(),
       weeks: z.number().min(0).max(60).optional(),
       limit: z.number().min(50).max(300).optional(),
       projects: z.array(z.object({ id: z.string(), title: z.string(), createdAt: z.number().optional() })).max(40),

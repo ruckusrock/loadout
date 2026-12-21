@@ -12,6 +12,9 @@ import { PhoneTabs } from "@/components/admin/PhoneTabs";
 import { WorkloadSidebar } from "@/components/admin/WorkloadSidebar";
 import { FindPeople, removeFromTeam, useTeamSync } from "@/components/admin/People";
 import { MyTasks } from "@/components/admin/MyTasks";
+import { leadTeam } from "@/components/admin/LeadSwaps";
+import { SwapRequests } from "@/components/member/Swaps";
+import type { MyTeam } from "@/lib/social/types";
 import { HallOfFame, SquadLevel } from "@/components/admin/Fun";
 import { NeedsYou } from "@/components/admin/Attention";
 import { Standup } from "@/components/admin/Standup";
@@ -69,7 +72,8 @@ function Admin() {
   const [sideOpen, setSideOpen] = useState(true); // PC workload panel
   const [composer, setComposer] = useState(false);
   const { toast, node } = useToast();
-  const { invites, sync, stuck, pendingSwaps } = useTeamSync(ws, toast);
+  const { invites, sync, stuck, pendingSwaps, peerSwaps } = useTeamSync(ws, toast);
+  const team = leadTeam(ws, peerSwaps);
   const admin = ws.members.find((m) => m.isAdmin);
   const limit = ws.config.overloadThreshold || 100;
   const fair = fairnessScore(ws);
@@ -239,9 +243,9 @@ function Admin() {
           ) : (
             <Projects ws={ws} open={setProjectId} newOne={openComposer} />
           ))}
-        {tab === "mine" && <MyTasks ws={ws} toast={toast} />}
+        {tab === "mine" && <MyTasks ws={ws} toast={toast} team={team} reload={sync} />}
         {tab === "team" && <Team ws={ws} toast={toast} invites={invites} onInvited={sync} />}
-        {tab === "swaps" && <Swaps ws={ws} toast={toast} pending={pendingSwaps} />}
+        {tab === "swaps" && <Swaps ws={ws} toast={toast} pending={pendingSwaps} team={team} reload={sync} />}
         {tab === "ledger" && <Ledger ws={ws} />}
         {tab === "setup" && <Setup ws={ws} />}
       </div>
@@ -575,7 +579,7 @@ function Team({ ws, toast, invites, onInvited }: { ws: Workspace; toast: (s: str
   );
 }
 
-function Swaps({ ws, toast, pending }: { ws: Workspace; toast: (s: string) => void; pending: SwapRequest[] }) {
+function Swaps({ ws, toast, pending, team, reload }: { ws: Workspace; toast: (s: string) => void; pending: SwapRequest[]; team: MyTeam | null; reload: () => void }) {
   const resolve = useStore((s) => s.resolveSwap);
   const limit = ws.config.overloadThreshold || 100;
   const name = (id?: string) => ws.members.find((m) => m.id === id)?.name ?? "someone";
@@ -589,8 +593,9 @@ function Swaps({ ws, toast, pending }: { ws: Workspace; toast: (s: string) => vo
     <div className="space-y-4">
       <div className="rounded-[24px] bg-mint/35 p-4 text-sm">
         <b>Teammates swap tasks between themselves.</b> Someone asks, the other person accepts or says no, and the tasks move on their own.
-        You don&apos;t need to do anything here: this list just keeps you in the loop.
+        You can swap too: ask a teammate from <b>my tasks</b>, and answer their requests to you right here. Everything else is just to keep you in the loop.
       </div>
+      {team && ws.leadAccount && team.swaps.some((w) => w.status === "pending") && <SwapRequests teams={[team]} username={ws.leadAccount} reload={reload} say={toast} />}
       {legacy.map((sw) => {
         const opts = swapOptions(ws, sw.taskId, sw.fromId);
         return (
