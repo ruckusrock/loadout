@@ -14,7 +14,7 @@ import type { Project, Task, Workspace } from "@/lib/types";
 import { Avatar, Dial, LoadBar, SourceTag } from "../bits";
 import { Confetti } from "../Confetti";
 import AddTask from "./AddTask";
-import ConfirmDelete from "./ConfirmDelete";
+import { HoldToConfirm } from "@/components/HoldToConfirm";
 import { BossBattle, KudosBar } from "./Fun";
 import { sfx } from "@/lib/sfx";
 import { daysLeft, dueLabel } from "@/lib/useful";
@@ -184,12 +184,10 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
             </button>
           </div>
           <div className="mt-4">
-            <ConfirmDelete
-              label="delete project"
-              holdLabel="Hold to delete project"
-              warning={`Deletes “${project.title}”, its ${tasks.length} task${tasks.length === 1 ? "" : "s"} and any work handed in. It can't be undone.`}
-              onConfirm={removeProject}
-            />
+            <HoldToConfirm onConfirm={removeProject} holdLabel="Hold to delete project" className="!px-4 !py-2 !text-xs">
+              Delete project
+            </HoldToConfirm>
+            <p className="mt-1.5 text-[11px] text-ink/45">Also deletes its {tasks.length} task{tasks.length === 1 ? "" : "s"} and any work handed in.</p>
           </div>
           <BossBattle ws={ws} project={project} />
         </div>
@@ -399,16 +397,19 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                       ))}
                     </select>
                   )}
-                  <ConfirmDelete
-                    className="flex justify-center"
-                    label="delete task"
-                    holdLabel="Hold to delete task"
-                    warning={sub ? `${owner?.name ?? "Someone"} already handed this in; that work is deleted too. It can't be undone.` : "It disappears from everyone's list. It can't be undone."}
-                    onConfirm={() => {
-                      deleteTask(task.id);
-                      toast("task deleted");
-                    }}
-                  />
+                  <div className="flex flex-col items-center">
+                    <HoldToConfirm
+                      holdLabel="Hold to delete task"
+                      className="!px-4 !py-2 !text-xs"
+                      onConfirm={() => {
+                        deleteTask(task.id);
+                        toast("task deleted");
+                      }}
+                    >
+                      Delete task
+                    </HoldToConfirm>
+                    {sub && <p className="mt-1.5 text-center text-[11px] text-ink/45">{owner?.name ?? "Someone"} already handed this in; that work is deleted too.</p>}
+                  </div>
                   {!task.approved && (
                     <button onClick={() => approveTask(task.id)} className="w-full rounded-full bg-ink py-2 text-sm font-black text-cream">
                       lock this pick
