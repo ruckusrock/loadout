@@ -4,7 +4,7 @@ import { Stars } from "@/components/SkillPicker";
 import { ask } from "@/components/Dialog";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Check, ChevronDown, Layers, Plus, RefreshCw, Sparkles, Trash2, Undo2, Wand2 } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Layers, Plus, RefreshCw, Sparkles, Undo2, Wand2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { loadIfAssigned, loadPercent, progress, projectRisk, uid } from "@/lib/engine";
 import { callAI } from "@/lib/ai/client";
@@ -14,6 +14,7 @@ import type { Project, Task, Workspace } from "@/lib/types";
 import { Avatar, Dial, LoadBar, SourceTag } from "../bits";
 import { Confetti } from "../Confetti";
 import AddTask from "./AddTask";
+import ConfirmDelete from "./ConfirmDelete";
 import { BossBattle, KudosBar } from "./Fun";
 import { sfx } from "@/lib/sfx";
 import { daysLeft, dueLabel } from "@/lib/useful";
@@ -105,9 +106,7 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
     setSplitting(false);
   }
 
-  async function removeProject() {
-    const n = tasks.length;
-    if (!(await ask({ title: `Delete “${project.title}”?`, body: `This also deletes its ${n} task${n === 1 ? "" : "s"} and any work handed in. It can't be undone.`, confirm: "Delete project", danger: true, hold: true }))) return;
+  function removeProject() {
     deleteProject(project.id);
     toast("project deleted");
     onBack();
@@ -185,9 +184,12 @@ export default function ProjectView({ ws, project, onBack, toast }: { ws: Worksp
             </button>
           </div>
           <div className="mt-4">
-            <button onClick={removeProject} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-ink/50 transition hover:bg-pink/10 hover:text-pink">
-              <Trash2 size={14} /> delete project
-            </button>
+            <ConfirmDelete
+              label="delete project"
+              holdLabel="Hold to delete project"
+              warning={`Deletes “${project.title}”, its ${tasks.length} task${tasks.length === 1 ? "" : "s"} and any work handed in. It can't be undone.`}
+              onConfirm={removeProject}
+            />
           </div>
           <BossBattle ws={ws} project={project} />
         </div>
@@ -397,17 +399,16 @@ function TaskRow({ ws, task, toast }: { ws: Workspace; task: Task; toast: (s: st
                       ))}
                     </select>
                   )}
-                  <button
-                    onClick={async () => {
-                      const hasWork = !!sub;
-                      if (!(await ask({ title: `Delete “${task.title}”?`, body: hasWork ? `${owner?.name ?? "Someone"} already handed this in; that work is deleted too. It can't be undone.` : "It disappears from everyone's list. It can't be undone.", confirm: "Delete task", danger: true, hold: true }))) return;
+                  <ConfirmDelete
+                    className="flex justify-center"
+                    label="delete task"
+                    holdLabel="Hold to delete task"
+                    warning={sub ? `${owner?.name ?? "Someone"} already handed this in; that work is deleted too. It can't be undone.` : "It disappears from everyone's list. It can't be undone."}
+                    onConfirm={() => {
                       deleteTask(task.id);
                       toast("task deleted");
                     }}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-full py-2 text-sm font-bold text-ink/50 transition hover:bg-pink/10 hover:text-pink"
-                  >
-                    <Trash2 size={14} /> delete task
-                  </button>
+                  />
                   {!task.approved && (
                     <button onClick={() => approveTask(task.id)} className="w-full rounded-full bg-ink py-2 text-sm font-black text-cream">
                       lock this pick
