@@ -71,3 +71,12 @@ export const StandupSchema = z.object({
   risks: z.array(z.string()).describe("Up to 3 risks to the deadlines; empty if none"),
 });
 export type StandupOut = z.infer<typeof StandupSchema>;
+
+export const HelpSchema = z.object({
+  steps: z.array(z.string()).describe("2-3 concrete, small next steps the person can try right now, each one sentence starting with a verb"),
+  helpers: z
+    .array(z.object({ name: z.string().describe("Exactly as written in the teammate list"), why: z.string().describe("Under 14 words: why they could help, based only on the facts given") }))
+    .describe("Up to 2 teammates who could help, best first; empty if nobody fits"),
+  message: z.string().describe("A short, friendly message the person could send their lead, in the first person"),
+});
+export type HelpOut = z.infer<typeof HelpSchema>;

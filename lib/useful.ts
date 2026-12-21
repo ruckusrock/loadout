@@ -1,6 +1,7 @@
 // Practical helpers: due-date countdowns and the lead's "needs you" list.
 import { loadPercent } from "./engine";
 import type { Workspace } from "./types";
+import type { HelpMsg } from "./social/types";
 
 const DAY = 86_400_000;
 
@@ -23,9 +24,10 @@ export interface Stuck {
   username: string;
   reason: string;
   at: number;
+  thread?: HelpMsg[];
 }
 
-export type Attention = { id: string; emoji: string; text: string; projectId?: string; tab: "projects" | "swaps" | "team"; urgent?: boolean };
+export type Attention = { id: string; emoji: string; text: string; projectId?: string; tab: "projects" | "swaps" | "team"; urgent?: boolean; stuck?: Stuck };
 
 /** Everything that's waiting on the lead, most urgent first. */
 export function attention(ws: Workspace, stuck: Stuck[] = []): Attention[] {
@@ -34,7 +36,7 @@ export function attention(ws: Workspace, stuck: Stuck[] = []): Attention[] {
   const projectOf = (id: string) => ws.projects.find((p) => p.id === id);
   for (const s of stuck) {
     const t = ws.tasks.find((x) => x.id === s.taskId);
-    if (t && t.status !== "approved") items.push({ id: `stuck-${s.taskId}`, emoji: "🆘", text: `${name(t.assigneeId)} is stuck on “${t.title}”: ${s.reason}`, projectId: t.projectId, tab: "projects", urgent: true });
+    if (t && t.status !== "approved") items.push({ id: `stuck-${s.taskId}`, emoji: "🆘", text: `${name(t.assigneeId)} is stuck on “${t.title}”: ${s.reason}`, projectId: t.projectId, tab: "projects", urgent: true, stuck: s });
   }
   for (const t of ws.tasks.filter((x) => x.status === "submitted"))
     items.push({ id: `review-${t.id}`, emoji: "📥", text: `${name(t.assigneeId)} handed in “${t.title}”. review it`, projectId: t.projectId, tab: "projects" });

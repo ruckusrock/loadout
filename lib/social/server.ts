@@ -511,16 +511,35 @@ export async function reactTo(key: string, username: string, teamId: string, tas
   return { reactions: next };
 }
 
-/** "I'm stuck" on one of your tasks (no reason = unstuck). The lead sees it on their next sync. */
-export async function setStuck(key: string, username: string, teamId: string, taskId: string, reason?: string) {
+type StuckRecord = NonNullable<MyTeam["stuck"][string]>;
+const MAX_THREAD = 30;
+
+/** "I'm stuck" on one of your tasks (no reason = unstuck). The lead sees it on their next sync. A `message` goes to the lead in the help chat. */
+export async function setStuck(key: string, username: string, teamId: string, taskId: string, reason?: string, message?: string) {
   await ownedProfile(key, username);
   const kv = db();
   const inbox = Object.values(await kv.hgetall<Invite>(inboxKey(username)));
   if (!inbox.some((i) => i.teamId === teamId && i.status === "accepted")) throw new SocialError("you're not on that team", 403);
   const snapshot = await kv.hget<TeamSnapshot>(teamKey(teamId), "snapshot");
   if (!snapshot?.tasks.some((t) => t.id === taskId && t.assigneeId === memberIdFor(username))) throw new SocialError("that task isn't assigned to you", 403);
-  if (reason) await kv.hset(teamKey(teamId), `stuck:${taskId}`, { taskId, username, reason, at: Date.now() });
-  else await kv.hdel(teamKey(teamId), `stuck:${taskId}`);
+  if (reason) {
+    const old = await kv.hget<StuckRecord>(teamKey(teamId), `stuck:${taskId}`);
+    const thread = [...(old?.thread ?? [])];
+    if (message) thread.push({ from: "member", text: message, at: Date.now() });
+    const entry: StuckRecord = { taskId, username, reason, at: old && old.reason === reason ? old.at : Date.now(), ...(thread.length ? { thread: thread.slice(-MAX_THREAD) } : {}) };
+    await kv.hset(teamKey(teamId), `stuck:${taskId}`, entry);
+  } else await kv.hdel(teamKey(teamId), `stuck:${taskId}`);
+  return {};
+}
+
+/** The lead's reply to a teammate who is stuck; the member sees it on their next refresh. */
+export async function replyStuck(key: string, teamId: string, taskId: string, text: string) {
+  await ownedTeam(key, teamId);
+  const kv = db();
+  const old = await kv.hget<StuckRecord>(teamKey(teamId), `stuck:${taskId}`);
+  if (!old) throw new SocialError("they've already marked this as unstuck", 404);
+  const thread = [...(old.thread ?? []), { from: "lead" as const, text, at: Date.now() }].slice(-MAX_THREAD);
+  await kv.hset(teamKey(teamId), `stuck:${taskId}`, { ...old, thread });
   return {};
 }
 

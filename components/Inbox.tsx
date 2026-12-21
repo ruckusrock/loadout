@@ -13,6 +13,8 @@ export type Note = {
   text: string;
   at?: number;
   tone?: "action" | "info" | "good" | "warn";
+  /** A note that just repeats a pending swap request, which already has its own count. */
+  kind?: "swap-request";
   action?: { label: string; run: () => void };
 };
 
@@ -56,6 +58,9 @@ const Badge = ({ n, light }: { n: number; light?: boolean }) =>
     </span>
   ) : null;
 
+/** The number on the phone Menu button: new notifications plus open swap requests, without counting a swap twice. */
+export const menuBadge = (unread: Note[], swapCount: number) => unread.filter((n) => n.kind !== "swap-request").length + swapCount;
+
 export function BellButton({ count, onClick, className = "" }: { count: number; onClick: () => void; className?: string }) {
   return (
     <button
@@ -64,7 +69,7 @@ export function BellButton({ count, onClick, className = "" }: { count: number; 
       title={count ? `${count} new update${count === 1 ? "" : "s"} you haven't opened yet` : "No new updates"}
       className={`relative flex items-center gap-1.5 rounded-full border border-cream/50 px-2.5 py-1 text-xs font-bold hover:bg-cream/20 ${className}`}
     >
-      <Bell size={14} aria-hidden />
+      <Bell size={15} aria-hidden />
       <span className="hidden md:inline">notifications</span>
       <Badge n={count} light />
     </button>
@@ -182,11 +187,11 @@ export function NotificationsPanel({
 export type MenuItem = { label: string; icon: ReactNode; count?: number; run: () => void; strong?: boolean };
 
 /** The in-app menu on phones: Notifications and Swap requests first, each with its own count. */
-export function PhoneMenu({ items }: { items: MenuItem[] }) {
+export function PhoneMenu({ items, badge }: { items: MenuItem[]; badge?: number }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const ref = useModalKeys(open, close);
-  const total = items.reduce((s, i) => s + (i.strong ? (i.count ?? 0) : 0), 0);
+  const total = badge ?? items.reduce((s, i) => s + (i.strong ? (i.count ?? 0) : 0), 0);
   return (
     <>
       <button
