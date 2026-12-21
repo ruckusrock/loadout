@@ -553,9 +553,10 @@ function swappable(all: Record<string, unknown>, snap: TeamSnapshot, taskId: str
 async function teamFor(username: string, teamId: string) {
   const kv = db();
   const inbox = Object.values(await kv.hgetall<Invite>(inboxKey(username)));
-  if (!inbox.some((i) => i.teamId === teamId && i.status === "accepted")) throw new SocialError("you're not on that team", 403);
   const all = await kv.hgetall<unknown>(teamKey(teamId));
   const snap = all.snapshot as TeamSnapshot | undefined;
+  const isLead = snap?.leadUsername === username; // the lead has no invite to their own team
+  if (!isLead && !inbox.some((i) => i.teamId === teamId && i.status === "accepted")) throw new SocialError("you're not on that team", 403);
   if (!snap) throw new SocialError("your lead hasn't shared any tasks yet", 400);
   return { kv, all, snap };
 }

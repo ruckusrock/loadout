@@ -34,6 +34,7 @@ export interface Invite {
 
 /** What the admin's browser publishes so invited members can see their tasks on their own device. */
 export interface TeamSnapshot {
+  leadUsername?: string; // the lead's @username: the lead can swap tasks with members like anyone else
   name: string;
   mode: "student" | "firm";
   members: { id: string; name: string; emoji: string; role: string; username?: string; hoursPerWeek?: number }[];

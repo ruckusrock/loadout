@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Check, Play, Sparkles } from "lucide-react";
+import { Check, Play, Repeat, Sparkles } from "lucide-react";
+import { canSwap, SwapModal } from "@/components/member/Swaps";
+import type { MyTeam } from "@/lib/social/types";
+import { AnimatePresence } from "motion/react";
 import { Confetti } from "@/components/Confetti";
 import { SourceTag } from "@/components/bits";
 import { useStore } from "@/lib/store";
@@ -14,7 +17,7 @@ import type { Review, Task, Workspace } from "@/lib/types";
 // The lead's own to-do list: tasks the plan gave to the admin. Start → write what you did →
 // AI checks it against "done means" → mark done. No one above the lead, so they sign it off.
 
-export function MyTasks({ ws, toast }: { ws: Workspace; toast: (s: string) => void }) {
+export function MyTasks({ ws, toast, team, reload }: { ws: Workspace; toast: (s: string) => void; team: MyTeam | null; reload: () => void }) {
   const admin = ws.members.find((m) => m.isAdmin);
   const [burst, setBurst] = useState(0);
   const mine = ws.tasks.filter((t) => t.approved && t.assigneeId === admin?.id);
@@ -47,6 +50,9 @@ export function MyTasks({ ws, toast }: { ws: Workspace; toast: (s: string) => vo
             key={t.id}
             ws={ws}
             task={t}
+            team={team}
+            reload={reload}
+            toast={toast}
             onDone={() => {
               setBurst((b) => b + 1);
               toast(`“${t.title}” done ✓ nice one`);
@@ -70,13 +76,16 @@ export function MyTasks({ ws, toast }: { ws: Workspace; toast: (s: string) => vo
   );
 }
 
-function MyTask({ ws, task, onDone }: { ws: Workspace; task: Task; onDone: () => void }) {
+function MyTask({ ws, task, team, reload, toast, onDone }: { ws: Workspace; task: Task; team: MyTeam | null; reload: () => void; toast: (s: string) => void; onDone: () => void }) {
   const { setStatus, submit, adminDecision } = useStore();
   const admin = ws.members.find((m) => m.isAdmin)!;
   const project = ws.projects.find((p) => p.id === task.projectId);
   const [content, setContent] = useState("");
   const [review, setReview] = useState<Review | null>(null);
   const [busy, setBusy] = useState(false);
+  const [swapping, setSwapping] = useState(false);
+  const snapTask = team?.snapshot?.tasks.find((x) => x.id === task.id);
+  const swappable = Boolean(team && snapTask && ws.leadAccount && canSwap(team, snapTask, ws.leadAccount));
 
   async function check() {
     setBusy(true);
@@ -156,6 +165,26 @@ function MyTask({ ws, task, onDone }: { ws: Workspace; task: Task; onDone: () =>
           </div>
         </div>
       )}
+      {swappable && (
+        <button onClick={() => setSwapping(true)} className="mt-3 flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-bold">
+          <Repeat size={14} aria-hidden /> swap with a teammate
+        </button>
+      )}
+      <AnimatePresence>
+        {swapping && team && snapTask && ws.leadAccount && (
+          <SwapModal
+            team={team}
+            task={snapTask}
+            username={ws.leadAccount}
+            close={() => setSwapping(false)}
+            done={(msg) => {
+              setSwapping(false);
+              toast(msg);
+              reload();
+            }}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
