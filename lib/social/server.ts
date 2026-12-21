@@ -324,6 +324,38 @@ export async function restoreLeadTeam(key: string, username: string, id: string)
   return { workspace: rec.workspace };
 }
 
+/** Delete a whole team: its saved backup, invites, tasks and shared copy. Members are told they were removed. */
+export async function deleteLeadTeam(key: string, input: { username?: string; id: string; shareId?: string }) {
+  const kv = db();
+  if (input.username) await ownedProfile(key, input.username);
+  let shareId = input.shareId;
+  if (input.username) {
+    const rec = await kv.hget<LeadRecord>(leadKey(input.username), input.id);
+    if (rec?.shareId) shareId = rec.shareId;
+  }
+  if (shareId) {
+    await ownedTeam(key, shareId);
+    const acct = await kv.hget<string>(teamKey(shareId), "acct");
+    if (acct && acct !== input.username) throw new SocialError("this team is saved to another account", 403);
+    const all = await kv.hgetall<Invite>(teamKey(shareId));
+    const invites = Object.entries(all).filter(([f]) => f.startsWith("inv:"));
+    // tell everyone who was invited or joined that the team is gone, and free employees for another firm
+    await Promise.all(
+      invites.map(async ([, v]) => {
+        await kv.hset(inboxKey(v.toUsername), v.id, { ...v, status: "removed", respondedAt: Date.now() });
+        const p = await kv.hget<StoredProfile>(PROFILES, v.toUsername);
+        if (p?.employer?.teamId === shareId) {
+          const { employer: _e, ...rest } = p;
+          void _e;
+          await kv.hset(PROFILES, v.toUsername, rest);
+        }
+      }),
+    );
+    await Promise.all(Object.keys(all).map((f) => kv.hdel(teamKey(shareId), f)));
+  }
+  if (input.username) await kv.hdel(leadKey(input.username), input.id);
+}
+
 export async function createInvite(key: string, input: Omit<Invite, "id" | "status" | "createdAt" | "respondedAt">) {
   await ownedTeam(key, input.teamId);
   const kv = db();

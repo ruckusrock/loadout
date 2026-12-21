@@ -61,6 +61,7 @@ interface State {
   setReport: (projectId: string, report: IntegrationReport) => void;
   upsertMember: (m: Member) => void;
   removeMember: (id: string) => void;
+  removeWorkspace: (id: string) => void;
   ensureShareId: () => string;
   addRemoteSubmission: (sub: Submission) => void;
 }
@@ -315,6 +316,11 @@ export const useStore = create<State>()(
             tasks: w.tasks.map((x) => (x.id === sub.taskId ? { ...x, status: "submitted" } : x)),
             activity: [entry(`${m.name} submitted "${t.title}" from their own device`), ...w.activity],
           };
+        }),
+      removeWorkspace: (id) =>
+        set((s) => {
+          const workspaces = s.workspaces.filter((w) => w.id !== id);
+          return { workspaces, activeId: s.activeId === id ? (workspaces[0]?.id ?? null) : s.activeId };
         }),
       removeMember: (id) =>
         get().update((w) => ({
