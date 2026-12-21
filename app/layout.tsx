@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { DialogHost } from "@/components/Dialog";
+import { PrivacyBar } from "@/components/PrivacyBar";
 import { GlobalThemeToggle } from "@/components/GlobalThemeToggle";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <LiquidDefs />
         <div id="main">{children}</div>
         <GlobalThemeToggle />
+        <PrivacyBar />
         <DialogHost />
       </body>
     </html>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck, CONSENT_MSG } from "@/components/ConsentCheck";
 import { Field } from "@/components/Field";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -102,6 +103,7 @@ function Onboarding() {
   const loggedIn = useSession();
   const [account, setAccount] = useState({ username: "", email: "", password: "" });
   // after a new account is made, its recovery code is shown once before the portal opens
+  const [agreed, setAgreed] = useState(false);
   const [made, setMade] = useState<{ ws: Workspace; code: string } | null>(null);
   const [mySkills, setMySkills] = useState<Skill[]>([]);
   const [config, setConfig] = useState<(WorkspaceConfig & { source: "ai" | "offline"; checks: string[] }) | null>(null);
@@ -154,6 +156,7 @@ function Onboarding() {
       if (!account.email.trim()) return setErr("add your email (it stays private, it's for password resets)");
       if (!/^\S+@\S+\.\S+$/.test(account.email.trim())) return setErr("enter a valid email, like you@gmail.com");
       if (account.password.length < 6) return setErr("password needs 6+ characters");
+      if (!agreed) return setErr(CONSENT_MSG);
     }
     await tune();
     setStep(step + 1);
@@ -370,6 +373,7 @@ function Onboarding() {
                           <Field label="Password, 6+ characters (required)" light>
                             <input value={account.password} onChange={(e) => setAccount({ ...account, password: e.target.value })} type="password" name="password" autoComplete="new-password" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" />
                           </Field>
+                          <ConsentCheck checked={agreed} onChange={setAgreed} invalid={!!err && !agreed} onDark />
                         </div>
                       )}
                       <Field label="Your role (optional)" light><input value={me.role} onChange={(e) => setMe({ ...me, role: e.target.value })} placeholder="e.g. team lead…" autoComplete="off" className="w-full rounded-2xl bg-cream px-4 py-3 placeholder:text-ink/35" /></Field>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck, CONSENT_MSG } from "@/components/ConsentCheck";
 import { Field } from "@/components/Field";
 import { useState } from "react";
 import { motion } from "motion/react";
@@ -30,6 +31,7 @@ export function Auth({ compact = false }: { compact?: boolean } = {}) {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const username = f.username.trim().toLowerCase().replace(/^@/, "");
 
   // checked on the page before anything is sent, so each missing field gets a clear message
@@ -42,6 +44,7 @@ export function Auth({ compact = false }: { compact?: boolean } = {}) {
     if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return "enter a valid email, like you@gmail.com";
     if (!f.displayName.trim()) return "add a display name";
     if (!skills.length) return "add at least one skill";
+    if (!agreed) return CONSENT_MSG;
     return "";
   }
 
@@ -267,7 +270,8 @@ export function Auth({ compact = false }: { compact?: boolean } = {}) {
                   details.
                 </p>
               )}
-              {err && <p className="text-sm font-bold text-pink">{err}</p>}
+              {mode === "signup" && <ConsentCheck checked={agreed} onChange={setAgreed} invalid={!!err && !agreed} />}
+              {err && <p role="alert" className="text-sm font-bold text-pink">{err}</p>}
               <button
                 disabled={busy}
                 onClick={go}
